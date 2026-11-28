@@ -455,6 +455,8 @@ struct ARPlacementView: View {
   @State private var error: String?
   @State private var closing = false
   @State private var roomType: String
+  @State private var scanPreferences = false
+  @State private var reviewDetails = false
   @State private var budget: Double
   init(
     project: Project, catalog: [Product], isDraft: Bool = false, onSaved: ((Project) -> Void)? = nil
@@ -492,7 +494,7 @@ struct ARPlacementView: View {
               Image(systemName: "arkit").font(.system(size: 48)).foregroundStyle(Color.dwellio)
               Text(error ?? controller.failure ?? "Opening live camera…").font(.title2.bold())
               Text(
-                "Scan the floor corners and ceiling height, review your measurements, then try furniture and style colors over your moving camera. No room photo is required."
+                "Mark the floor corners and ceiling edge. Review the size, then try furniture live. No photo or account needed."
               )
               Text(
                 "Camera frames stay on this device. Only Snapshot takes a picture. Camera measurements and product models are estimates; check clearances before buying."
@@ -557,7 +559,7 @@ struct ARPlacementView: View {
     ).font(.headline)
     if controller.scanStage == 0 {
       Text(
-        "Aim at each floor–wall corner in order around the room. Include alcoves. Move slowly so the floor is detected."
+        "Mark each floor corner in order, including alcoves. Tap Next when you have finished."
       ).font(.callout)
       ViewThatFits(in: .horizontal) {
         HStack { cornerButtons }
@@ -565,7 +567,7 @@ struct ARPlacementView: View {
       }
     } else if controller.scanStage == 1 {
       Text(
-        "Aim at the top edge where a wall meets the ceiling, then mark it. The scan assumes a level floor and one ceiling height."
+        "Mark where a wall meets the ceiling. This scan uses a level floor and one ceiling height."
       ).font(.callout)
       Button("Mark ceiling edge") { controller.markHeight() }.buttonStyle(.borderedProminent)
         .disabled(!controller.canPlace)
@@ -579,15 +581,32 @@ struct ARPlacementView: View {
       Text(
         "Floor + ceiling + \(room.outline.count) wall faces. Camera estimates; confirm corners and clearances."
       ).font(.caption)
-      Text(
-        room.wallLengths.enumerated().map {
-          String(format: "Wall %d: %.2f × %.2f m", $0.offset + 1, $0.element / 1000, height)
-        }.joined(separator: "  ·  ")
-      ).font(.caption)
-      Picker("Room type", selection: $roomType) { ForEach(roomTypes, id: \.self) { Text($0) } }
-      NumberRow(
-        label: "Budget (\(controller.design.spec.country=="IN" ? "INR" : "USD"))", value: $budget)
-      Button("Use scan & try furniture") { controller.acceptScan(roomType, budget) }.buttonStyle(
+      DisclosureGroup("Wall measurements", isExpanded: $reviewDetails) {
+        Text(
+          room.wallLengths.enumerated().map {
+            String(format: "Wall %d: %.2f × %.2f m", $0.offset + 1, $0.element / 1000, height)
+          }.joined(separator: "  ·  ")
+        ).font(.caption)
+      }
+      HStack {
+        Text("\(roomType) · \(countryName(controller.design.spec.country))").font(.callout)
+        Spacer()
+        Button(scanPreferences ? "Done" : "Change") { scanPreferences.toggle() }
+      }
+      Text("Budget limit: \(money(budget,controller.design.spec.country))").font(.caption)
+      if scanPreferences {
+        Picker("Room type", selection: $roomType) { ForEach(roomTypes, id: \.self) { Text($0) } }
+        Picker("Shopping region", selection: $controller.design.spec.country) {
+          Text("India").tag("IN")
+          Text("US").tag("US")
+        }.onChange(of: controller.design.spec.country) { country in
+          budget = country == "IN" ? 50000 : 1500
+          controller.design.spec.postal = ""
+        }
+        NumberRow(
+          label: "Budget (\(controller.design.spec.country=="IN" ? "INR" : "USD"))", value: $budget)
+      }
+      Button("Try furniture") { controller.acceptScan(roomType, budget) }.buttonStyle(
         .borderedProminent
       ).disabled(!controller.stable)
       Button("Rescan") { controller.restartScan() }.buttonStyle(.bordered)

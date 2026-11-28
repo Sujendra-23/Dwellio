@@ -37,7 +37,7 @@ class AdaptiveTest {
             ),
         )
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
-            rule.onNodeWithText("New room").assertExists()
+            rule.onNodeWithText("Enter room size").assertExists()
             capture("native-dark-home.png")
             rule.onNodeWithText("Discover").performClick()
             rule.onNodeWithText("LACK Coffee table").assertExists()

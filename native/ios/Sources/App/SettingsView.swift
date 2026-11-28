@@ -119,7 +119,7 @@ struct SettingsView: View {
       }
       Section {
         Text(
-          "Dwellio 0.8.0 · Native SwiftUI\nOptional accounts save your address. Room projects stay on this device; no project sync. Optional AI and shopping requests use the network only when requested."
+          "Dwellio 0.9.0"
         ).font(.caption).foregroundStyle(.secondary)
       }
     }.navigationTitle("Settings").navigationDestination(for: String.self) {

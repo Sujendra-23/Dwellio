@@ -6,9 +6,13 @@ Native interior-design apps: **Kotlin + Jetpack Compose for Android** and **Swif
 
 The source repository and test release are private. Sign in to the GitHub account with repository access to download the APK. Local builds are generated under `output/` and are excluded from Git.
 
-Install [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.8.0/Dwellio-test.apk), version **0.8.0 (8)**, on Android 7.0 or later. Install as an update to retain rooms from the earlier app. Export a `.dwellio` backup before uninstalling or changing phones. This uses the existing development signing key and is a test build. [Testing guide](docs/ANDROID_TEST.md).
+Install [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.9.0/Dwellio-test.apk), version **0.9.0 (9)**, on Android 7.0 or later. Install as an update to retain rooms from the earlier app. Export a `.dwellio` backup before uninstalling or changing phones. This uses the existing development signing key and is a test build. [Testing guide](docs/ANDROID_TEST.md).
 
 Start with **Live camera**: mark floor corners and a ceiling edge, review the estimated wall dimensions, choose a budget, then try furniture and style colors over the moving camera. Save locally without taking a photo, or choose Snapshot explicitly. [Guided scan instructions and limitations](docs/AR_TESTING.md). **New room** remains available for manual measurements/photo projects. Tap furniture to open its lowest listed exact-product seller.
+
+## Simpler setup
+
+Start with Live camera as a guest. Account signup asks only for email and password; adding a full address is a separate optional action. Manual setup shows width, length and height, with names, style, budget, postal details and photos under optional controls. Scan review reuses defaults, with Change and Wall measurements available when needed. Guest country choices in Discover are remembered locally; a fresh install starts from the device region where the catalog is available.
 
 ## Available features
 
@@ -32,7 +36,7 @@ Start with **Live camera**: mark floor corners and a ceiling edge, review the es
 
 Prices are item prices among connected sellers, not a market-wide cheapest-price guarantee. Fresh exact-SKU prices take priority. Recorded prices show their dates. Shipping, tax, stock and delivery require seller confirmation. Additional sellers need authorized feeds.
 
-Camera AR and live conversation are implemented in both native apps. Hosted synthetic-image and Realtime audio checks pass, and the OnePlus 9R is configured for HTTPS use over Wi-Fi/mobile data. The new 0.8.0 update must be installed on the phone to use the guided scan. Physical AR tracking/measurement accuracy, LiDAR and microphone acoustics still need device checks. Collaboration is outside the local-only project design.
+Camera AR and live conversation are implemented in both native apps. Hosted synthetic-image and Realtime audio checks pass, and the OnePlus 9R is configured for HTTPS use over Wi-Fi/mobile data. The new 0.9.0 update must be installed on the phone to use the guided scan. Physical AR tracking/measurement accuracy, LiDAR and microphone acoustics still need device checks. Collaboration is outside the local-only project design.
 
 ## Build the native apps
 

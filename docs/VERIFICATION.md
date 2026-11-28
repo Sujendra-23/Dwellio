@@ -1,5 +1,13 @@
-# Verification — native version 0.8.0 (8)
+# Verification — native version 0.9.0 (9)
 
+
+## Simpler setup — November 28, 2026
+
+- Home exposes guest Live camera and Enter room size; account creation and importing are secondary. Manual setup starts with three size fields. Advanced room settings/photo controls retain values when collapsed. Scan review shows preset type/country/budget and optional wall details rather than required entry fields.
+- Signup has email/password fields only and uses an editable generic display name. Android no longer automatically opens the complete address form after login. Saved-address validation, RLS, encryption and account-deletion safeguards remain unchanged. A country can be selected and remembered locally in Discover without an address or account.
+- 22 Kotlin and 21 Swift core checks pass. Eight focused Android UI tests pass, covering two-field signup, optional address entry and secure saving, collapsing edited room options, guest country persistence/restart, room saving/reopening and AR-support recovery. Tablet variants and iPhone/iPad screenshots are under `output/verification/native/friendly-setup`. Native release/lint and unsigned iOS builds pass. These checks do not establish physical AR accuracy or real email delivery.
+- Hosted/Python voice instructions now reuse the current room brief, avoid repeat questions and request only necessary clarification. Existing 16 function and 35 Python tests pass; these do not prove every live model reply follows the instructions.
+- The Android 0.9.0 update must be installed to see the changes; no physical-phone update is claimed. Optional AI service settings and saved projects are retained by an update. Account email-code delivery still awaits the separate SMTP setup.
 
 ## Live camera / guided scan — November 28, 2026
 

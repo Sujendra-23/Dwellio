@@ -8,13 +8,16 @@ struct AccountEntry: View {
     VStack(alignment: .leading, spacing: 10) {
       if let session = account.session {
         Text(account.profile?.displayName ?? session.displayName).font(.headline)
-        Text(account.profile?.summary ?? "Add your country and address to personalize Discover.")
-          .foregroundStyle(.secondary)
+        Text(
+          account.profile?.summary
+            ?? "A saved address is optional. Choose a country directly in Discover."
+        )
+        .foregroundStyle(.secondary)
         Button("Account & address") { open = true }.buttonStyle(.bordered)
       } else {
-        Text("Find pieces for your part of the world").font(.title3.weight(.semibold))
+        Text("Account (optional)").font(.title3.weight(.semibold))
         Text(
-          "Save your country and address for regional recommendations. Rooms stay on this device."
+          "Create an account only if you want to save a shopping address."
         ).foregroundStyle(.secondary)
         ViewThatFits(in: .horizontal) {
           HStack { actions }
@@ -41,7 +44,6 @@ struct AccountView: View {
   @EnvironmentObject var account: AccountStore
   @Environment(\.dismiss) var dismiss
   @State private var mode: String
-  @State private var name = ""
   @State private var email = ""
   @State private var password = ""
   @State private var code = ""
@@ -62,7 +64,9 @@ struct AccountView: View {
           Section { Text(message).foregroundStyle(Color.dwellio) }
         }
         if let session = account.session { profileContent(session) } else { authentication }
-      }.navigationTitle(account.session == nil ? mode : "Account & address")
+      }.frame(maxWidth: 640).frame(maxWidth: .infinity).background(
+        Color(uiColor: .systemGroupedBackground)
+      ).navigationTitle(account.session == nil ? mode : "Account")
         .navigationBarTitleDisplayMode(.inline).toolbar {
           ToolbarItem(placement: .cancellationAction) {
             Button("Close") {
@@ -124,21 +128,23 @@ struct AccountView: View {
             .joined(separator: "\n"))
         Button("Edit address") { address = true }.accessibilityIdentifier("editAddress")
       } else {
-        Text("Where are you shopping?").font(.title3.weight(.semibold))
+        Text("You’re signed in").font(.title3.weight(.semibold))
         Text(
           account.profileLoaded
-            ? "Add your country and address to personalize Discover."
+            ? "A saved address is optional. Choose a country directly in Discover."
             : "Your address hasn't loaded yet. Refresh before editing it."
         ).foregroundStyle(.secondary)
         if account.profileLoaded {
-          Button("Add country & address") { address = true }.accessibilityIdentifier("addAddress")
+          Button("Add a shopping address") { address = true }.accessibilityIdentifier("addAddress")
         }
       }
+      Button("Back to rooms") { dismiss() }.buttonStyle(.borderedProminent).foregroundStyle(
+        Color.dwellioOnAccent)
       Button("Refresh account") { account.refresh() }.disabled(account.busy)
     }
     Section {
       Text(
-        "Recommendations use your country and postal code. Full street addresses are saved to your account and are not sent to sellers or AI. Rooms stay on this device and remain available after logout."
+        "Choose a shopping country in Discover without adding an address. Saved addresses stay private to your account."
       ).font(.footnote).foregroundStyle(.secondary)
       Button("Log out") { logout = true }.disabled(account.busy)
       Button("Delete account", role: .destructive) { deleting = true }.disabled(account.busy)
@@ -147,15 +153,9 @@ struct AccountView: View {
   private var authentication: some View {
     Group {
       Section {
+        if mode == "Verify email" { Text("Check your inbox").font(.title2.weight(.semibold)) }
         Text(
-          mode == "Create account"
-            ? "A place for your preferences"
-            : mode == "Verify email"
-              ? "Check your inbox"
-              : mode == "Reset password" ? "Get back to your account" : "Welcome back"
-        ).font(.title2.weight(.semibold))
-        Text(
-          "Your account saves your address. Photos, designs and conversations stay on this device."
+          "Optional account for shopping preferences. Your rooms stay on this device."
         ).foregroundStyle(.secondary)
         if !account.configured {
           Text("Accounts are not connected yet. You can keep using local rooms.").foregroundStyle(
@@ -163,10 +163,6 @@ struct AccountView: View {
         }
       }
       Section {
-        if mode == "Create account" {
-          TextField("Name", text: $name).textContentType(.name).accessibilityIdentifier(
-            "accountName")
-        }
         TextField("Email", text: $email).textContentType(.username).keyboardType(.emailAddress)
           .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier(
             "accountEmail")
@@ -212,7 +208,7 @@ struct AccountView: View {
         } else {
           Button("Back to log in") { change("Log in") }
         }
-        Button("Continue with local rooms") { dismiss() }
+        Button("Continue without an account") { dismiss() }
       }
     }
   }
@@ -226,7 +222,7 @@ struct AccountView: View {
     account.run {
       switch mode {
       case "Create account":
-        let confirmation = try await account.signup(name, email, password)
+        let confirmation = try await account.signup("Dwellio member", email, password)
         password = ""
         mode = confirmation ? "Verify email" : "Log in"
       case "Verify email":

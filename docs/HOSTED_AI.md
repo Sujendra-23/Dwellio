@@ -6,7 +6,7 @@ Projects, original photos, versions, AR arrangements and transcripts remain in t
 
 ## Android testing
 
-Install `output/android/Dwellio-test.apk`, **0.8.0 (8)**, as an update. The OnePlus was configured on 0.7.0 and retains those settings when updated. It is already configured with the hosted URL and its private service code. Keep **Settings → Optional AI processor → Enable online AI** enabled. Create a room, add a photo and save; then use **AI photo render** or **Live conversation**. Camera/microphone access is requested when the relevant feature is used. No Mac, local server, cable, tunnel or local Wi-Fi network is required after setup.
+Install `output/android/Dwellio-test.apk`, **0.9.0 (9)**, as an update. The OnePlus was configured on 0.7.0 and retains those settings when updated. It is already configured with the hosted URL and its private service code. Keep **Settings → Optional AI processor → Enable online AI** enabled. Create a room, add a photo and save; then use **AI photo render** or **Live conversation**. Camera/microphone access is requested when the relevant feature is used. No Mac, local server, cable, tunnel or local Wi-Fi network is required after setup.
 
 The service code is personal test access, stored in the app's private settings; do not publish it or embed it in an APK. A fresh phone needs the operator's HTTPS URL and its own authorized configuration. OpenAI keys stay in server secrets. This is a personal test deployment, not an unrestricted public AI API.
 

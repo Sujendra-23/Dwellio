@@ -17,15 +17,16 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.graphics.luminance
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -39,13 +40,13 @@ fun AccountEntry(account: AccountStore, compact: Boolean = false) {
     ) {
         if (state.session == null) {
             Text(
-                if (compact) "Account & address" else "Find pieces for your part of the world",
+                if (compact) "Account (optional)" else "Save shopping preferences",
                 style =
                     if (compact) MaterialTheme.typography.titleMedium
                     else MaterialTheme.typography.titleLarge,
             )
             Text(
-                "Save your country and address for regional recommendations. Rooms stay on this phone.",
+                "Create an account only if you want to save a shopping address.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             FlowRow(
@@ -77,7 +78,7 @@ fun AccountEntry(account: AccountStore, compact: Boolean = false) {
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                state.profile?.summary ?: "Add your country and address to personalize Discover.",
+                state.profile?.summary ?: "Your rooms work without a saved address.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             OutlinedButton(
@@ -104,15 +105,21 @@ fun AccountEntry(account: AccountStore, compact: Boolean = false) {
 
 @Composable
 fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose: () -> Unit) {
-    val accountView=LocalView.current
-    val darkSurface=MaterialTheme.colorScheme.surface.luminance()<0.5f
+    val accountView = LocalView.current
+    val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     SideEffect {
-        val window=(accountView.parent as? DialogWindowProvider)?.window ?: accountView.context.accountActivity()?.window
-        if(window!=null)WindowCompat.getInsetsController(window,accountView).apply {isAppearanceLightStatusBars=!darkSurface;isAppearanceLightNavigationBars=!darkSurface}
+        val window =
+            (accountView.parent as? DialogWindowProvider)?.window
+                ?: accountView.context.accountActivity()?.window
+        if (window != null)
+            WindowCompat.getInsetsController(window, accountView).apply {
+                isAppearanceLightStatusBars = !darkSurface
+                isAppearanceLightNavigationBars = !darkSurface
+            }
     }
+    val formPadding = maxOf(20.dp, (LocalConfiguration.current.screenWidthDp.dp - 600.dp) / 2)
     val state by account.state.collectAsStateWithLifecycle()
     var mode by remember { mutableStateOf(initialMode) }
-    var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
@@ -142,7 +149,7 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.session != null) "Account & address" else mode) },
+                title = { Text(if (state.session != null) "Account" else mode) },
                 navigationIcon = {
                     IconButton({
                         password = ""
@@ -159,7 +166,7 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
                 .padding(padding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(horizontal = formPadding, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -173,29 +180,15 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             val session = state.session
             if (session == null) {
+                if (mode == "Verify email")
+                    Text("Check your inbox", style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    if (mode == "Create account") "A place for your preferences"
-                    else if (mode == "Verify email") "Check your inbox"
-                    else if (mode == "Reset password") "Get back to your account"
-                    else "Welcome back",
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Text(
-                    "Your account saves your address. Photos, designs and conversations stay on this device.",
+                    "Optional account for shopping preferences. Your rooms stay on this phone.",
                 )
                 if (!account.configured)
                     Text(
                         "Accounts are not connected yet. You can keep using local rooms.",
                         color = MaterialTheme.colorScheme.error,
-                    )
-                if (mode == "Create account")
-                    OutlinedTextField(
-                        name,
-                        { name = it.take(80) },
-                        Modifier.fillMaxWidth().testTag("accountName"),
-                        label = { Text("Name") },
-                        singleLine = true,
-                        enabled = !state.busy,
                     )
                 OutlinedTextField(
                     email,
@@ -271,7 +264,7 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
                         when (mode) {
                             "Create account" ->
                                 account.run({
-                                    val confirmation = signup(name, email, password)
+                                    val confirmation = signup("Dwellio member", email, password)
                                     password = ""
                                     mode = if (confirmation) "Verify email" else "Log in"
                                 })
@@ -334,12 +327,12 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
                         Text("Back to log in")
                     }
                 OutlinedButton(onClose, Modifier.fillMaxWidth()) {
-                    Text("Continue with local rooms")
+                    Text("Continue without an account")
                 }
             } else {
                 Text(session.email, style = MaterialTheme.typography.titleMedium)
                 val profile = state.profile
-                if (editing || (profile == null && state.profileLoaded)) {
+                if (editing) {
                     key(session.userId, profile) {
                         DeliveryAddressForm(
                             profile
@@ -377,7 +370,12 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
                         ) {
                             Text("Edit address")
                         }
-                    } else Text("Your address hasn't loaded yet.")
+                    } else if (state.profileLoaded) {
+                        Text("You're signed in. An address is optional.")
+                        TextButton({ editing = true }, Modifier.testTag("addAddress")) {
+                            Text("Add a shopping address")
+                        }
+                    } else Text("Loading your saved preferences…")
                     OutlinedButton(
                         { account.refresh() },
                         Modifier.fillMaxWidth(),
@@ -387,9 +385,10 @@ fun AccountScreen(account: AccountStore, initialMode: String = "Log in", onClose
                     }
                 }
                 Text(
-                    "Recommendations use your country and postal code. Full street addresses are saved to your account and are not sent to sellers or AI. Rooms stay on this device and remain available after logout.",
+                    "Choose a shopping country in Discover without adding an address. Saved addresses stay private to your account.",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                if (!editing) Button(onClose, Modifier.fillMaxWidth()) { Text("Back to rooms") }
                 TextButton({ signingOut = true }, enabled = !state.busy) { Text("Log out") }
                 TextButton({ deleting = true }, enabled = !state.busy) {
                     Text("Delete account", color = MaterialTheme.colorScheme.error)
@@ -591,4 +590,9 @@ private fun DeliveryAddressForm(
     }
 }
 
-private tailrec fun android.content.Context.accountActivity(): android.app.Activity? = when(this){is android.app.Activity->this;is android.content.ContextWrapper->baseContext.accountActivity();else->null}
+private tailrec fun android.content.Context.accountActivity(): android.app.Activity? =
+    when (this) {
+        is android.app.Activity -> this
+        is android.content.ContextWrapper -> baseContext.accountActivity()
+        else -> null
+    }

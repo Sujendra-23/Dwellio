@@ -2,6 +2,8 @@
 
 Accounts use Supabase Auth (email/password) and a private `delivery_profiles` table. Room photos, projects, AR captures and transcripts stay in the app's local project library. Signing in does not upload or restore rooms; logging out does not remove local rooms. This is the user's requested account/profile addition, with no project sync.
 
+Accounts are optional. Signup collects email/password only; its initial display name is “Dwellio member” and can be changed in the optional address form. Both apps show an account summary after login, with **Back to rooms** and a separate **Add a shopping address** action. Country selection for browsing does not require login or a street address. No address row is created until the user explicitly saves a complete address; the existing ownership policies and address validation remain unchanged.
+
 ## Connect your project
 
 1. Create/open your Supabase project. From its Connect dialog / API keys page, copy the **Project URL** and **publishable key**. Add these public settings to the root `.env`:

@@ -87,6 +87,8 @@ fun ARPlacementScreen(
     var style by remember { mutableStateOf(design.spec.style) }
     var roomType by remember { mutableStateOf(design.spec.type) }
     var budgetText by remember { mutableStateOf(design.spec.budget.toInt().toString()) }
+    var scanPreferences by remember { mutableStateOf(false) }
+    var reviewDetails by remember { mutableStateOf(false) }
     var poses by remember { mutableStateOf(liveCameraPlacements(design, selected, true)) }
     var scanStage by remember {
         mutableIntStateOf(if (draft && !design.spec.scanEstimated) 0 else 3)
@@ -250,14 +252,14 @@ fun ARPlacementScreen(
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        "Walk into your next design",
+                        "Scan your room",
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Text(
-                        "Scan the floor corners and ceiling height, review the measurements, then try furniture and style colors over your live camera. No room photo is required.",
+                        "Mark the floor corners and ceiling edge. Review the size, then try furniture live.",
                     )
                     Text(
-                        "Camera frames and measurements stay on this phone. Only Snapshot takes a picture. Models and camera measurements are estimates; check clearances before buying.",
+                        "No photo or account needed. Camera frames stay on this phone. Sizes are estimates; check clearances before buying.",
                     )
                     Text(
                         "This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy.",
@@ -296,7 +298,7 @@ fun ARPlacementScreen(
                                 agreed = true
                                 attempt++
                             }) {
-                                Text("Continue to AR camera")
+                                Text("Open live camera")
                             }
                         else ->
                             Button({
@@ -434,7 +436,7 @@ fun ARPlacementScreen(
                         when (scanStage) {
                             0 -> {
                                 Text(
-                                    "Aim at each floor–wall corner in order around the room. Include alcoves. Move slowly so the floor is detected.",
+                                    "Mark each floor corner in order, including alcoves. Tap Next when you have finished.",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -461,7 +463,7 @@ fun ARPlacementScreen(
                             }
                             1 -> {
                                 Text(
-                                    "Aim at the top edge where a wall meets the ceiling, then mark it. The scan assumes a level floor and one ceiling height.",
+                                    "Mark where a wall meets the ceiling. This scan uses a level floor and one ceiling height.",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -489,21 +491,58 @@ fun ARPlacementScreen(
                                         "Floor + ceiling + ${room.outline.size} wall faces. Camera estimates; confirm corners and clearances.",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
+                                    TextButton({ reviewDetails = !reviewDetails }) {
+                                        Text(
+                                            if (reviewDetails) "Hide wall measurements"
+                                            else "Wall measurements",
+                                        )
+                                    }
+                                    if (reviewDetails)
+                                        Text(
+                                            room.wallLengths
+                                                .mapIndexed { n, length ->
+                                                    "Wall ${n+1}: ${"%.2f".format(length/1000)} × ${"%.2f".format(height)} m"
+                                                }
+                                                .joinToString("  ·  "),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    Row(
+                                        Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            "$roomType · ${countryName(design.spec.country)}",
+                                            Modifier.weight(1f),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                        TextButton({ scanPreferences = !scanPreferences }) {
+                                            Text(if (scanPreferences) "Done" else "Change")
+                                        }
+                                    }
                                     Text(
-                                        room.wallLengths
-                                            .mapIndexed { n, length ->
-                                                "Wall ${n+1}: ${"%.2f".format(length/1000)} × ${"%.2f".format(height)} m"
-                                            }
-                                            .joinToString("  ·  "),
+                                        "Budget limit: ${money(budgetText.toDoubleOrNull(),design.spec.country)}",
                                         style = MaterialTheme.typography.bodySmall,
                                     )
-                                    Choice("Room type", roomType, roomTypes) { roomType = it }
-                                    Field(
-                                        "Budget (${if(design.spec.country=="IN") "INR" else "USD"})",
-                                        budgetText,
-                                        true,
-                                    ) {
-                                        budgetText = it
+                                    if (scanPreferences) {
+                                        Choice("Room type", roomType, roomTypes) { roomType = it }
+                                        CountryControl(design.spec.country) { country ->
+                                            design =
+                                                design.copy(
+                                                    spec =
+                                                        design.spec.copy(
+                                                            country = country,
+                                                            postal = "",
+                                                        ),
+                                                )
+                                            budgetText = if (country == "IN") "50000" else "1500"
+                                        }
+                                        Field(
+                                            "Budget (${if(design.spec.country=="IN") "INR" else "USD"})",
+                                            budgetText,
+                                            true,
+                                        ) {
+                                            budgetText = it
+                                        }
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Button(
@@ -550,7 +589,7 @@ fun ARPlacementScreen(
                                             },
                                             modifier = Modifier.weight(1f),
                                         ) {
-                                            Text("Use scan & try furniture")
+                                            Text("Try furniture")
                                         }
                                         OutlinedButton({
                                             rendererRef[0]?.scanCommand?.set("restart")

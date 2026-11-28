@@ -14,7 +14,7 @@ Two standalone native apps in `native/android` and `native/ios`. Local JSON with
 
 ## Users
 
-People planning interior decoration from a photo of their own room. Initial catalog regions: India and the United States. Retailer catalog agreements and broader launch markets remain external work.
+People trying furniture over a live camera or planning interior decoration from a room photo. Initial catalog regions: India and the United States. Retailer catalog agreements and broader launch markets remain external work.
 
 ## Product Purpose
 
@@ -31,6 +31,10 @@ RoomPlan is gated to LiDAR iOS hardware and needs physical measurement validatio
 ## Evidence on Hand
 
 User requested both platforms, SwiftUI iOS, Kotlin/Compose Android, local-only projects and optional online AI. Latest request adds create-account/login and saved country/address recommendations. Account identity and address may be stored in Supabase; room content remains local. Reference: `/Users/sujendra/Downloads/Dwellio_AI_Complete_Project_Roadmap.pdf`. Existing brand world uses plum, warm neutral surfaces, native fonts and content-led room previews.
+
+## Setup experience
+
+Guest-first design is the default. Camera scanning needs no account, address, name or photo. Manual setup exposes three size fields; other settings remain available through More room options. Email/password signup uses a generic editable display name until a name is supplied with an optional saved address. Signing in must never force address entry. Discovery remembers guest country selection locally; initial shopping region uses the device region for US/India, with India as the catalog fallback. Live conversation should reuse the supplied room brief and ask only essential clarifying questions.
 
 ## Accessibility & Inclusion
 

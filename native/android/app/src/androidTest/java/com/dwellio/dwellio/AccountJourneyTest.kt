@@ -146,7 +146,7 @@ class AccountJourneyTest {
         val s = createStore()
         rule.setContent { MaterialTheme { AccountScreen(s, "Create account") {} } }
         capture("account-signup.png")
-        rule.onNodeWithTag("accountName").performTextInput("Test resident")
+        rule.onNodeWithTag("accountName").assertDoesNotExist()
         rule.onNodeWithTag("accountEmail").performTextInput("resident@example.com")
         rule.onNodeWithTag("accountPassword").performTextInput("correct-password")
         rule.onNodeWithTag("submitAccount").performScrollTo().performClick()
@@ -157,6 +157,9 @@ class AccountJourneyTest {
         rule.onNodeWithTag("accountCode").performScrollTo().performTextInput("123456")
         rule.onNodeWithTag("submitAccount").performScrollTo().performClick()
         rule.waitUntil(5000) { s.state.value.profileLoaded && !s.state.value.busy }
+        rule.onNodeWithTag("addressLine1").assertDoesNotExist()
+        capture("account-no-address.png")
+        rule.onNodeWithTag("addAddress").assertExists().performClick()
         capture("account-address-form.png")
         rule.onNodeWithTag("addressLine1").performScrollTo().performTextInput("12 Example Street")
         rule.onNodeWithTag("addressCity").performScrollTo().performTextInput("Bengaluru")

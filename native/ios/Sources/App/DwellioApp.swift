@@ -17,11 +17,13 @@ import UniformTypeIdentifiers
   @ViewBuilder private var appContent: some View {
     #if DEBUG
       if let feature = ProcessInfo.processInfo.environment["DWELLIO_UI_PREVIEW"],
-        ["ar", "live", "account"].contains(feature)
+        ["ar", "live", "account", "room"].contains(feature)
       {
         if feature == "ar" {
           ARPlacementView(
             project: try! Project.create(sampleSpec, items: sampleItems), catalog: store.catalog)
+        } else if feature == "room" {
+          RoomForm(initial: RoomSpec()) { _ in }
         } else if feature == "account" {
           AccountView(initialMode: "Create account")
         } else {
@@ -69,8 +71,8 @@ struct RoomsView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
         VStack(alignment: .leading, spacing: 12) {
-          Text("Make space\nfor your ideas.").font(.largeTitle.weight(.semibold))
-          Text("Scan your space. Try furniture live. Find pieces that fit.").font(.body)
+          Text("See furniture\nin your room").font(.largeTitle.weight(.semibold))
+          Text("Start with your camera. No account needed.").font(.body)
             .foregroundStyle(.secondary)
           ViewThatFits(in: .horizontal) {
             HStack { roomActions }
@@ -78,12 +80,11 @@ struct RoomsView: View {
           }
         }
         if store.state.projects.filter({ !$0.archived }).isEmpty {
-          AccountEntry()
           Room3D(spec: sampleSpec, items: sampleItems).frame(
             height: sizeClass == .regular ? 420 : 280)
-          Text("Your next room starts here").font(.title2)
+          Text("Try a different arrangement").font(.title2)
           Text(
-            "Open Live camera to scan first and try furniture in your space. Your rooms stay on this device."
+            "Use Live camera for your space, or enter its size. Rooms save on this device."
           )
           .foregroundStyle(.secondary)
           Text("Drag the model to look around · sample layout").font(.caption).foregroundStyle(
@@ -130,7 +131,16 @@ struct RoomsView: View {
             accountOpen = true
           } label: {
             Image(systemName: "person.crop.circle")
-          }.accessibilityLabel("Account and address")
+          }.accessibilityLabel("Account (optional)")
+        }
+      }
+      .toolbar {
+        ToolbarItem(placement: .primaryAction) {
+          Menu {
+            Button("Import backup") { importing = true }
+          } label: {
+            Image(systemName: "ellipsis.circle")
+          }.accessibilityLabel("Room options")
         }
       }
       .sheet(isPresented: $accountOpen) { AccountView() }
@@ -182,8 +192,7 @@ struct RoomsView: View {
         Label("Live camera", systemImage: "arkit")
       }.buttonStyle(.borderedProminent).foregroundStyle(Color.dwellioOnAccent)
         .accessibilityIdentifier("liveCamera")
-      Button("New room") { creating = true }.buttonStyle(.bordered)
-      Button("Import backup") { importing = true }.buttonStyle(.bordered)
+      Button("Enter room size") { creating = true }.buttonStyle(.borderless)
     }
   }
 
@@ -244,6 +253,13 @@ struct CatalogView: View {
               set: {
                 country = $0
                 manualCountry = true
+                if !selecting {
+                  store.perform {
+                    var next = store.state
+                    next.country = country
+                    try store.set(next)
+                  }
+                }
               })
           ) {
             if !["IN", "US"].contains(activeCountry) {
@@ -344,6 +360,8 @@ struct RoomForm: View {
   @State private var picked: PhotosPickerItem?
   @State private var camera = false
   @State private var scan = false
+  @State private var moreOptions = false
+  @State private var photoOptions = false
   @State private var error: String?
   init(initial: RoomSpec, onSave: @escaping (RoomSpec) -> Void) {
     _spec = State(initialValue: initial)
@@ -361,63 +379,61 @@ struct RoomForm: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Room photo") {
-          if let photo = spec.photo {
-            LocalPhoto(repo: store.repo, name: photo).frame(maxHeight: 190)
-          }
-          HStack {
-            Button {
-              camera = true
-            } label: {
-              Label("Take photo", systemImage: "camera")
-            }.buttonStyle(.bordered)
-            PhotosPicker(selection: $picked, matching: .images) {
-              Label("Choose photo", systemImage: "photo")
-            }.buttonStyle(.bordered)
-          }
-          Text("Photos stay on this device. A photo cannot provide exact measurements.").font(
-            .caption
-          ).foregroundStyle(.secondary)
-        }
-        Section("Your brief") {
-          TextField("Room name", text: $spec.name)
-          Picker("Room type", selection: $spec.type) { ForEach(roomTypes, id: \.self) { Text($0) } }
-          Picker("Region", selection: $spec.country) {
-            Text("India").tag("IN")
-            Text("US").tag("US")
-          }.onChange(of: spec.country) { _ in spec.postal = "" }
-          Picker("Style", selection: $spec.style) { ForEach(designStyles, id: \.self) { Text($0) } }
-          NumberRow(label: "Budget (\(spec.country=="IN" ? "INR":"USD"))", value: $spec.budget)
-          TextField("Postal code (optional)", text: $spec.postal)
-          TextField("What should this room feel like?", text: $spec.notes, axis: .vertical)
-            .lineLimit(3...6)
-        }
         Section {
           NumberRow(label: "Width (cm)", value: cm(\.width))
           NumberRow(label: "Length (cm)", value: cm(\.length))
           NumberRow(label: "Height (cm)", value: cm(\.height))
           if RoomScanner.supported { Button("Scan with LiDAR") { scan = true } }
         } header: {
-          Text("Measured dimensions")
+          Text("Check room size")
         } footer: {
-          Text(
-            "Use a tape measure to confirm sizes. LiDAR imports an estimated bounding rectangle.")
+          Text("Use measured sizes for fit checks. Everything else can be changed later.")
         }
         Section {
-          Toggle("I measured the door clearance", isOn: $spec.doorMeasured)
-          if spec.doorMeasured {
-            NumberRow(label: "Door left offset (cm)", value: cm(\.doorX))
-            NumberRow(label: "Door width (cm)", value: cm(\.doorWidth))
-            NumberRow(label: "Keep-clear depth (cm)", value: cm(\.doorClearance))
+          DisclosureGroup("More room options", isExpanded: $moreOptions) {
+            TextField("Room name", text: $spec.name)
+            Picker("Room type", selection: $spec.type) {
+              ForEach(roomTypes, id: \.self) { Text($0) }
+            }
+            Picker("Style", selection: $spec.style) {
+              ForEach(designStyles, id: \.self) { Text($0) }
+            }
+            Picker("Shopping region", selection: $spec.country) {
+              Text("India").tag("IN")
+              Text("US").tag("US")
+            }.onChange(of: spec.country) { _ in spec.postal = "" }
+            NumberRow(label: "Budget (\(spec.country=="IN" ? "INR" : "USD"))", value: $spec.budget)
+            TextField("Postal code (optional)", text: $spec.postal)
+            TextField("Notes (optional)", text: $spec.notes, axis: .vertical).lineLimit(2...4)
+            Toggle("Add measured door clearance", isOn: $spec.doorMeasured)
+            if spec.doorMeasured {
+              NumberRow(label: "Door left offset (cm)", value: cm(\.doorX))
+              NumberRow(label: "Door width (cm)", value: cm(\.doorWidth))
+              NumberRow(label: "Keep-clear depth (cm)", value: cm(\.doorClearance))
+              Text("Door is on the bottom edge of the plan.").font(.caption)
+            }
+          }.accessibilityIdentifier("roomMoreOptions")
+        }
+        Section {
+          DisclosureGroup("Add a photo (optional)", isExpanded: $photoOptions) {
+            if let photo = spec.photo {
+              LocalPhoto(repo: store.repo, name: photo).frame(maxHeight: 160)
+            }
+            Button {
+              camera = true
+            } label: {
+              Label("Take photo", systemImage: "camera")
+            }
+            PhotosPicker(selection: $picked, matching: .images) {
+              Label("Choose photo", systemImage: "photo")
+            }
+            Text("Photos stay on this device.").font(.caption).foregroundStyle(.secondary)
           }
-        } header: {
-          Text("Door clearance")
-        } footer: {
-          Text(
-            "The door is on the bottom edge of the plan. Measure its offset from the left corner.")
         }
         if let error { Section { Text(error).foregroundStyle(.red) } }
-      }.navigationTitle("Your room brief").navigationBarTitleDisplayMode(.inline).toolbar {
+      }.frame(maxWidth: 640).frame(maxWidth: .infinity).background(
+        Color(uiColor: .systemGroupedBackground)
+      ).navigationTitle("Room size").navigationBarTitleDisplayMode(.inline).toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Save room") {

@@ -20,7 +20,11 @@ class NativeJourneyTest {
         File(context.filesDir, "dwellio").deleteRecursively()
         var scenario =
             ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java))
-        rule.onNodeWithText("New room").performClick()
+        rule.onNodeWithText("Discover").performClick()
+        rule.onNodeWithText("India").performClick()
+        rule.waitUntil(5000) { Repository(context).load().country == "IN" }
+        rule.onNodeWithText("Rooms", useUnmergedTree = true).performClick()
+        rule.onNodeWithText("Enter room size").performClick()
         rule.onNodeWithText("Save room").performClick()
         rule.onNodeWithText("Suggest layout").performScrollTo().performClick()
         rule.waitForIdle()

@@ -437,6 +437,11 @@ fun Dwellio(store: AppStore) {
                                                 .value
                                                 .profile,
                                         service = state.service,
+                                        onCountryChange = { country ->
+                                            store.run {
+                                                store.set(store.state.value.copy(country = country))
+                                            }
+                                        },
                                         onChoose = { product ->
                                             openShop(
                                                 product,
@@ -516,6 +521,7 @@ private fun RoomsScreen(
 ) {
     val rooms = state.projects.filter { !it.archived }
     var accountOpen by remember { mutableStateOf(false) }
+    var roomOptions by remember { mutableStateOf(false) }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(320.dp),
         contentPadding = PaddingValues(20.dp),
@@ -530,19 +536,35 @@ private fun RoomsScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    IconButton({ accountOpen = true }, Modifier.size(48.dp)) {
-                        Icon(Icons.Default.AccountCircle, "Account and address")
+                    Row {
+                        IconButton({ accountOpen = true }, Modifier.size(48.dp)) {
+                            Icon(Icons.Default.AccountCircle, "Account (optional)")
+                        }
+                        Box {
+                            IconButton({ roomOptions = true }) {
+                                Icon(Icons.Default.MoreVert, "Room options")
+                            }
+                            DropdownMenu(roomOptions, { roomOptions = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Import backup") },
+                                    onClick = {
+                                        roomOptions = false
+                                        onImport()
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Make space\nfor your ideas.",
+                    "See furniture\nin your room",
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Scan your space. Try furniture live. Find pieces that fit.",
+                    "Start with your camera. No account needed.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Spacer(Modifier.height(18.dp))
@@ -555,20 +577,17 @@ private fun RoomsScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("Live camera")
                     }
-                    OutlinedButton(onNew) { Text("New room") }
-                    OutlinedButton(onImport) { Text("Import backup") }
+                    TextButton(onNew) { Text("Enter room size") }
                 }
             }
         }
         if (rooms.isEmpty())
-            item(span = { GridItemSpan(maxLineSpan) }) { AccountEntry(store.account) }
-        if (rooms.isEmpty())
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column {
                     RoomVisual(demoSpec, demoItems, Modifier.fillMaxWidth().height(290.dp))
-                    Text("Your next room starts here", style = MaterialTheme.typography.titleLarge)
+                    Text("Try a different arrangement", style = MaterialTheme.typography.titleLarge)
                     Text(
-                        "Open Live camera to scan first and try furniture in your space. Your rooms stay on this phone.",
+                        "Use Live camera for your space, or enter its size. Rooms save on this phone.",
                         Modifier.padding(top = 8.dp),
                     )
                     Text(
@@ -633,6 +652,7 @@ fun CatalogScreen(
     onBack: () -> Unit,
     profile: DeliveryProfile? = null,
     service: ServiceSettings = ServiceSettings(),
+    onCountryChange: (String) -> Unit = {},
     onChoose: (Product) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -718,7 +738,11 @@ fun CatalogScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!selecting) CountryControl(country) { country = it }
+            if (!selecting)
+                CountryControl(country) {
+                    country = it
+                    onCountryChange(it)
+                }
             Text(
                 "${choices.size} source-linked pieces",
                 style = MaterialTheme.typography.labelMedium,
@@ -840,58 +864,76 @@ fun RoomForm(
     var doorW by rememberSaveable { mutableStateOf((initial.doorWidth / 10).toString()) }
     var clear by rememberSaveable { mutableStateOf((initial.doorClearance / 10).toString()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var details by rememberSaveable { mutableStateOf(false) }
+    var photoOptions by rememberSaveable { mutableStateOf(initial.photo != null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Your room brief") },
+        title = { Text("Room size") },
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                initial.photo?.let { LocalPhoto(repo, it, Modifier.fillMaxWidth().height(140.dp)) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onCamera) { Text("Take photo") }
-                    OutlinedButton(onPhoto) { Text("Choose photo") }
-                }
-                Field("Room name", name) { name = it }
-                Choice("Room type", type, roomTypes) { type = it }
-                CountryControl(country) {
-                    if (country != it) postal = ""
-                    country = it
-                    budget = if (it == "IN") "50000" else "1500"
-                }
-                Choice("Style", style, styles) { style = it }
                 Text(
-                    "Measured dimensions in centimetres",
-                    style = MaterialTheme.typography.titleSmall,
+                    "Check the dimensions below. Everything else can be changed later.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 Field("Width (cm)", width, true) { width = it }
                 Field("Length (cm)", length, true) { length = it }
                 Field("Height (cm)", height, true) { height = it }
-                Field("Budget (${if(country=="IN")"INR"else"USD"})", budget, true) { budget = it }
-                Field("Postal code (optional)", postal) { postal = it }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(door, { door = it })
-                    Text("I measured the door clearance")
+                TextButton({ details = !details }, Modifier.testTag("roomMoreOptions")) {
+                    Text(if (details) "Hide room options" else "More room options")
+                    Icon(if (details) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                 }
-                if (door) {
-                    Text(
-                        "Door is on the bottom edge of the plan. Measure from the left corner.",
-                        style = MaterialTheme.typography.bodySmall,
+                if (details) {
+                    Field("Room name", name) { name = it }
+                    Choice("Room type", type, roomTypes) { type = it }
+                    Choice("Style", style, styles) { style = it }
+                    Text("Shopping region", style = MaterialTheme.typography.titleSmall)
+                    CountryControl(country) {
+                        if (country != it) postal = ""
+                        country = it
+                        budget = if (it == "IN") "50000" else "1500"
+                    }
+                    Field("Budget (${if(country=="IN") "INR" else "USD"})", budget, true) {
+                        budget = it
+                    }
+                    Field("Postal code (optional)", postal) { postal = it }
+                    OutlinedTextField(
+                        notes,
+                        { notes = it },
+                        Modifier.fillMaxWidth(),
+                        label = { Text("Notes (optional)") },
+                        minLines = 2,
                     )
-                    Field("Door left offset (cm)", doorX, true) { doorX = it }
-                    Field("Door width (cm)", doorW, true) { doorW = it }
-                    Field("Keep-clear depth (cm)", clear, true) { clear = it }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(door, { door = it })
+                        Text("Add measured door clearance")
+                    }
+                    if (door) {
+                        Text(
+                            "Door is on the bottom edge of the plan.",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Field("Door left offset (cm)", doorX, true) { doorX = it }
+                        Field("Door width (cm)", doorW, true) { doorW = it }
+                        Field("Keep-clear depth (cm)", clear, true) { clear = it }
+                    }
                 }
-                OutlinedTextField(
-                    notes,
-                    { notes = it },
-                    Modifier.fillMaxWidth(),
-                    label = { Text("What should this room feel like?") },
-                    minLines = 3,
-                )
+                TextButton({ photoOptions = !photoOptions }) {
+                    Text(if (photoOptions) "Hide photo options" else "Add a photo (optional)")
+                }
+                if (photoOptions) {
+                    initial.photo?.let {
+                        LocalPhoto(repo, it, Modifier.fillMaxWidth().height(120.dp))
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onCamera) { Text("Take photo") }
+                        OutlinedButton(onPhoto) { Text("Choose photo") }
+                    }
+                }
                 Text(
-                    "Photos and room details stay on this phone. A photo cannot provide exact measurements.",
+                    "Use measured sizes for fit checks. Your room stays on this phone.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -925,14 +967,24 @@ fun RoomForm(
                             postal = postal.trim(),
                             notes = notes,
                             doorMeasured = door,
-                            doorX = doorX.toDouble() * 10,
-                            doorWidth = doorW.toDouble() * 10,
-                            doorClearance = clear.toDouble() * 10,
+                            doorX = if (door) doorX.toDouble() * 10 else initial.doorX,
+                            doorWidth = if (door) doorW.toDouble() * 10 else initial.doorWidth,
+                            doorClearance =
+                                if (door) clear.toDouble() * 10 else initial.doorClearance,
                         )
                     s.validate()
                     onSave(s)
                 } catch (e: Exception) {
-                    error = e.message ?: "Check the room measurements."
+                    val sizes = listOf(width, length, height).map { it.toDoubleOrNull() }
+                    error =
+                        if (sizes.any { it == null || !it.isFinite() || it !in 10.0..10000.0 })
+                            "Enter width, length and height in centimetres, from 10 to 10,000."
+                        else {
+                            details = true
+                            if (budget.toDoubleOrNull()?.let { it.isFinite() && it > 0 } != true)
+                                "Enter a budget greater than zero."
+                            else e.message ?: "Check the room options and try again."
+                        }
                 }
             }) {
                 Text("Save room")
@@ -1778,7 +1830,7 @@ fun SettingsScreen(
             }
             item {
                 Text(
-                    "Dwellio ${BuildConfig.VERSION_NAME} · Native Kotlin + Jetpack Compose\nOptional accounts save your address. Room projects stay on this device; no project sync. Optional AI and shopping requests use the network only when requested.",
+                    "Dwellio ${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

@@ -201,7 +201,7 @@ class SpatialVoiceJourneyTest {
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
             rule.onNodeWithText("AR support check").performClick()
             rule.onNodeWithTag("arCamera").performScrollTo().performClick()
-            rule.onNodeWithText("Continue to AR camera").performScrollTo().performClick()
+            rule.onNodeWithText("Open live camera").performScrollTo().performClick()
             rule.waitUntil(12000) {
                 rule
                     .onAllNodesWithText("Install / update AR service")

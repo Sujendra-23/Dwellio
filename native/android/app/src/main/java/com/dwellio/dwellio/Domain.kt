@@ -453,7 +453,7 @@ data class Pending(
 @Serializable
 data class LocalState(
     val projects: List<Project> = emptyList(),
-    val country: String = "IN",
+    val country: String = if (java.util.Locale.getDefault().country == "US") "US" else "IN",
     val theme: String = "system",
     val service: ServiceSettings = ServiceSettings(),
     val pendingJob: Pending? = null,

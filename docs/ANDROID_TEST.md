@@ -1,6 +1,6 @@
 # Test Dwellio on a real Android phone
 
-Use [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.8.0/Dwellio-test.apk), native Kotlin/Compose **0.8.0 (8)**. Transfer it by USB or another method you trust, open it in Files and allow installation from that source if Android asks. Install as an **update** to keep rooms. The package retains `com.dwellio.dwellio` and the earlier development signature. Do not uninstall first.
+Use [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.9.0/Dwellio-test.apk), native Kotlin/Compose **0.9.0 (9)**. Transfer it by USB or another method you trust, open it in Files and allow installation from that source if Android asks. Install as an **update** to keep rooms. The package retains `com.dwellio.dwellio` and the earlier development signature. Do not uninstall first.
 
 With USB debugging enabled:
 
@@ -9,15 +9,17 @@ adb devices
 adb install -r output/android/Dwellio-test.apk
 ```
 
+No account is needed to design a room. **Enter room size** shows three size fields; **More room options** retains name, style, country, budget, postal code, notes and door clearance. **Add a photo** is optional. Account signup asks for email/password; after login, the address form stays closed until **Add a shopping address** is selected. Changing a guest shopping country in Discover is saved locally.
+
 For signup/login/address setup, follow [Accounts](ACCOUNTS.md). Accounts need the configured Supabase project; local room editing remains available without signing in.
 
 The current APK includes the project's public settings. The address table and password-confirmed deletion function are deployed; 20 live account/isolation checks passed with temporary users that were removed afterwards. Verification-code emails and recovery still await custom SMTP: the project's default free email service rejected the code templates. For an initial signup test using a project team email, follow the default confirmation link and return to Log in. Code entry and general-user email delivery need the SMTP setup in the Accounts guide.
 
-Start with **Rooms → Live camera**, rather than Take photo or AI photo render. Mark floor corners in order, mark the ceiling edge, review each wall's estimated dimensions and choose a budget. **Use scan & try furniture** shows live 3D furniture; style chips change its colors immediately. Save room does not take a photo. [Full guided scan and physical-device checks](AR_TESTING.md). The phone still has the earlier 0.7.0 until you install this 0.8.0 update; the hosted connection settings are preserved by an update.
+Start with **Rooms → Live camera**, rather than Take photo or AI photo render. Mark floor corners in order, mark the ceiling edge, review each wall's estimated dimensions and choose a budget. **Try furniture** shows live 3D furniture; style chips change its colors immediately. Save room does not take a photo. [Full guided scan and physical-device checks](AR_TESTING.md). Install this 0.9.0 update to see the simpler setup; the hosted connection settings are preserved by an update.
 
 Try these with airplane mode enabled (after any one-time AR-service installation):
 
-1. New room → enter dimensions in **centimetres**, optionally add a photo with Take photo or Choose photo, and save.
+1. Enter room size → check dimensions in **centimetres**, optionally add a photo with Take photo or Choose photo, and save.
 2. Suggest layout → view it in 3D. Drag to orbit and pinch to zoom.
 3. Plan → drag a piece. Its Edit control changes position, rotation, fixed status, replacement or photo tag. Check the fit report.
 4. Add measured existing furniture or an obstacle. Suggest another layout and check that fixed items stay put.

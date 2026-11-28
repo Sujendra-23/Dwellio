@@ -373,7 +373,8 @@ struct Pending: Codable {
   var jobId: String?
 }
 struct LocalState: Codable {
-  var projects = [Project](), country = "IN", theme = "system", service = ServiceSettings()
+  var projects = [Project](), country = Locale.current.region?.identifier == "US" ? "US" : "IN",
+    theme = "system", service = ServiceSettings()
   var pendingJob: Pending?
   init() {}
   enum CodingKeys: String, CodingKey { case projects, country, theme, service, pendingJob }

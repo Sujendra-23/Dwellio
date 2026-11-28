@@ -40,10 +40,11 @@ class LiveCameraJourneyTest {
         }
         ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use {
             rule.onNodeWithTag("liveCamera").assertExists()
+            rule.onNodeWithTag("createAccount").assertDoesNotExist()
             capture("live-camera-home.png")
             rule.onNodeWithTag("liveCamera").performClick()
-            rule.onNodeWithText("Walk into your next design").assertExists()
-            rule.onNodeWithText("Continue to AR camera").assertExists()
+            rule.onNodeWithText("Scan your room").assertExists()
+            rule.onNodeWithText("Open live camera").assertExists()
             assertTrue(repo.load().projects.isEmpty())
             capture("live-camera-first-use.png")
             rule.onNodeWithContentDescription("Close live camera").performClick()
