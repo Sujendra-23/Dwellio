@@ -2,6 +2,12 @@ import SceneKit
 import SwiftUI
 
 extension Color {
+  static let dwellioPreview = Color(
+    uiColor: UIColor { traits in
+      traits.userInterfaceStyle == .dark
+        ? UIColor(red: 0.15, green: 0.13, blue: 0.17, alpha: 1)
+        : UIColor(red: 0.94, green: 0.92, blue: 0.91, alpha: 1)
+    })
   static let dwellioOnAccent = Color(
     uiColor: UIColor { traits in
       traits.userInterfaceStyle == .dark

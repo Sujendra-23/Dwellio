@@ -17,11 +17,13 @@ import UniformTypeIdentifiers
   @ViewBuilder private var appContent: some View {
     #if DEBUG
       if let feature = ProcessInfo.processInfo.environment["DWELLIO_UI_PREVIEW"],
-        ["ar", "live", "account", "room"].contains(feature)
+        ["ar", "live", "account", "room", "catalog"].contains(feature)
       {
         if feature == "ar" {
           ARPlacementView(
             project: try! Project.create(sampleSpec, items: sampleItems), catalog: store.catalog)
+        } else if feature == "catalog" {
+          NavigationStack { CatalogView(country: store.state.country) }
         } else if feature == "room" {
           RoomForm(initial: RoomSpec()) { _ in }
         } else if feature == "account" {
@@ -70,55 +72,62 @@ struct RoomsView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 24) {
-        VStack(alignment: .leading, spacing: 12) {
-          Text("See furniture\nin your room").font(.largeTitle.weight(.semibold))
-          Text("Start with your camera. No account needed.").font(.body)
-            .foregroundStyle(.secondary)
-          ViewThatFits(in: .horizontal) {
-            HStack { roomActions }
-            VStack(alignment: .leading) { roomActions }
+        VStack(alignment: .leading, spacing: 8) {
+          Text("See furniture in your room").font(.largeTitle.weight(.semibold))
+          Text("Start with your camera. No account needed.").foregroundStyle(.secondary)
+        }
+        StartRoomPanel(compact: store.state.projects.contains { !$0.archived }, onLive: startCamera)
+        VStack(spacing: 0) {
+          Button {
+            creating = true
+          } label: {
+            HomeActionRow(
+              title: "Enter room size", detail: "Already measured? Start with three sizes.",
+              symbol: "ruler")
+          }.buttonStyle(.plain).accessibilityLabel("Enter room size")
+          if store.state.projects.filter({ !$0.archived }).isEmpty {
+            Divider()
+            Button(action: startSample) {
+              HomeActionRow(
+                title: "Try a sample room",
+                detail: "Move furniture around before scanning your space.", symbol: "hand.tap")
+            }.buttonStyle(.plain).accessibilityIdentifier("trySample")
           }
         }
-        if store.state.projects.filter({ !$0.archived }).isEmpty {
-          Room3D(spec: sampleSpec, items: sampleItems).frame(
-            height: sizeClass == .regular ? 420 : 280)
-          Text("Try a different arrangement").font(.title2)
-          Text(
-            "Use Live camera for your space, or enter its size. Rooms save on this device."
-          )
-          .foregroundStyle(.secondary)
-          Text("Drag the model to look around · sample layout").font(.caption).foregroundStyle(
-            .secondary)
-        } else {
-          HStack {
-            Text("Your rooms").font(.title2.bold())
-            Spacer()
-            Label("On this device", systemImage: "lock.iphone").font(.caption).foregroundStyle(
-              .secondary)
+        if !store.state.projects.filter({ !$0.archived }).isEmpty {
+          VStack(alignment: .leading, spacing: 5) {
+            Text("Your rooms").font(.title2.weight(.semibold))
+            Label("Saved on this device", systemImage: "lock.iphone").font(.caption)
+              .foregroundStyle(.secondary)
           }
           LazyVGrid(columns: columns, spacing: 16) {
             ForEach(store.state.projects.filter { !$0.archived }) { p in
               NavigationLink(value: p.id) {
                 VStack(alignment: .leading, spacing: 0) {
-                  if let photo = p.current.image ?? p.current.spec.photo {
-                    LocalPhoto(repo: store.repo, name: photo).frame(height: 225).frame(
-                      maxWidth: .infinity)
-                  } else {
-                    Room3D(spec: p.current.spec, items: p.current.items).frame(height: 225)
-                      .allowsHitTesting(false)
-                  }
-                  VStack(alignment: .leading, spacing: 7) {
-                    Text(p.current.spec.name).font(.title2.weight(.semibold))
-                    Text("\(p.current.spec.type) · \(p.current.spec.style)").font(.subheadline)
+                  Group {
+                    if let photo = p.current.image ?? p.current.spec.photo {
+                      LocalPhoto(repo: store.repo, name: photo)
+                    } else {
+                      Room3D(spec: p.current.spec, items: p.current.items).allowsHitTesting(false)
+                    }
+                  }.frame(height: 200).frame(maxWidth: .infinity).background(Color.dwellioPreview)
+                  HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                      Text(p.current.spec.name).font(.title2.weight(.semibold))
+                      Text("\(p.current.spec.type) · \(p.current.spec.style)").font(.subheadline)
+                        .foregroundStyle(.secondary)
+                      Text("\(p.current.items.count) pieces · \(p.versions.count) versions").font(
+                        .caption
+                      ).foregroundStyle(.secondary)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right").font(.body.weight(.semibold))
                       .foregroundStyle(.secondary)
-                    Text("\(p.current.items.count) pieces · \(p.versions.count) versions").font(
-                      .caption
-                    ).foregroundStyle(.secondary)
-                  }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                  }.padding(18)
                 }.background(
                   Color(uiColor: .secondarySystemGroupedBackground),
-                  in: RoundedRectangle(cornerRadius: 18)
-                ).contentShape(Rectangle())
+                  in: RoundedRectangle(cornerRadius: 16)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 16)).contentShape(Rectangle())
               }.buttonStyle(.plain)
             }
           }
@@ -179,23 +188,101 @@ struct RoomsView: View {
         }
       }
   }
-  private var roomActions: some View {
-    Group {
-      Button {
-        store.perform {
-          var spec = defaultRoomSpec(store.state.country, account.profile)
-          spec.name = "My live room"
-          spec.photo = nil
-          liveDraft = try Project.create(spec)
-        }
-      } label: {
-        Label("Live camera", systemImage: "arkit")
-      }.buttonStyle(.borderedProminent).foregroundStyle(Color.dwellioOnAccent)
-        .accessibilityIdentifier("liveCamera")
-      Button("Enter room size") { creating = true }.buttonStyle(.borderless)
+  private func startCamera() {
+    store.perform {
+      var spec = defaultRoomSpec(store.state.country, account.profile)
+      spec.name = "My live room"
+      spec.photo = nil
+      liveDraft = try Project.create(spec)
     }
   }
+  private func startSample() {
+    store.perform {
+      var spec = sampleSpec
+      spec.name = "Sample room"
+      spec.country = store.state.country
+      spec.budget = spec.country == "IN" ? 50000 : 1500
+      let items = sampleItems.map { item in
+        var copy = item
+        copy.id = uid()
+        copy.country = spec.country
+        return copy
+      }
+      let sample = try Project.create(spec, items: items)
+      var next = store.state
+      next.projects.insert(sample, at: 0)
+      try store.set(next)
+      destination = sample.id
+    }
+  }
+}
 
+private struct HomeActionRow: View {
+  var title: String
+  var detail: String
+  var symbol: String
+  var body: some View {
+    HStack(spacing: 14) {
+      Image(systemName: symbol).font(.title3).foregroundStyle(Color.dwellio).frame(width: 28)
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title).font(.headline)
+        Text(detail).font(.subheadline).foregroundStyle(.secondary)
+      }.frame(maxWidth: .infinity, alignment: .leading)
+      Image(systemName: "chevron.right").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+    }.padding(.vertical, 16).frame(minHeight: 52).contentShape(Rectangle())
+  }
+}
+
+private struct StartRoomPanel: View {
+  @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.dynamicTypeSize) private var textSize
+  var compact = false
+  var onLive: () -> Void
+  var body: some View {
+    Group {
+      if compact || textSize.isAccessibilitySize {
+        actions
+      } else if sizeClass == .regular {
+        HStack(spacing: 0) {
+          preview
+          actions
+        }
+      } else {
+        VStack(spacing: 0) {
+          preview
+          actions
+        }
+      }
+    }.background(
+      Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16)
+    )
+    .clipShape(RoundedRectangle(cornerRadius: 16))
+  }
+  private var preview: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      Room3D(spec: sampleSpec, items: sampleItems).frame(height: sizeClass == .regular ? 248 : 190)
+      Text("Sample layout · drag to look around").font(.caption).foregroundStyle(.secondary)
+        .padding(.horizontal, 18).padding(.vertical, 10)
+    }.frame(maxWidth: .infinity).background(Color.dwellioPreview)
+  }
+  private var actions: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if !compact && !textSize.isAccessibilitySize {
+        Text("Try it in your space").font(.title2.weight(.semibold))
+      }
+      if !compact {
+        Text("Scan your room, then place furniture live.").foregroundStyle(.secondary)
+      }
+      Button(action: onLive) {
+        HStack(spacing: 12) {
+          Image(systemName: "arkit")
+          Text("Live camera").frame(maxWidth: .infinity, alignment: .leading)
+          Image(systemName: "arrow.right")
+        }.frame(minHeight: 36)
+      }.buttonStyle(.borderedProminent).controlSize(.large).foregroundStyle(Color.dwellioOnAccent)
+        .buttonBorderShape(.roundedRectangle(radius: 12)).accessibilityIdentifier("liveCamera")
+    }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+  }
 }
 
 struct CatalogView: View {
@@ -208,6 +295,7 @@ struct CatalogView: View {
   @State private var category = "All"
   @State private var shopping: Product?
   @State private var manualCountry = false
+  @Environment(\.dynamicTypeSize) private var textSize
   @State private var recommendations = [ProductRecommendation]()
   @State private var recommendationNotice: String?
   var activeCountry: String {
@@ -233,13 +321,13 @@ struct CatalogView: View {
             Text(
               account.profile?.country == activeCountry
                 ? "For \(account.profile!.city), \(countryName(activeCountry))"
-                : "Explore \(countryName(activeCountry))"
+                : "Find your next piece"
             ).font(.headline)
             Text(
               !["IN", "US"].contains(activeCountry)
                 ? "Your address is saved. Our catalog currently covers India and the United States."
                 : postal.isEmpty
-                  ? "Add a country and address in Account for regional recommendations."
+                  ? "Choose your shopping country below. An address is optional."
                   : "Postal code \(postal) · seller delivery needs confirmation"
             ).font(.footnote).foregroundStyle(.secondary)
             if let recommendationNotice {
@@ -252,6 +340,7 @@ struct CatalogView: View {
               get: { activeCountry },
               set: {
                 country = $0
+                category = "All"
                 manualCountry = true
                 if !selecting {
                   store.perform {
@@ -276,42 +365,69 @@ struct CatalogView: View {
                 + Array(Set(store.catalog.filter { $0.country == activeCountry }.map(\.category)))
                 .sorted(), id: \.self
             ) { c in
-              Button(c.replacingOccurrences(of: "_", with: " ")) { category = c }.buttonStyle(
-                .bordered
-              ).tint(category == c ? .dwellio : .secondary)
+              Button {
+                category = c
+              } label: {
+                HStack(spacing: 5) {
+                  if category == c { Image(systemName: "checkmark") }
+                  Text(c.replacingOccurrences(of: "_", with: " "))
+                }.frame(minHeight: 32)
+              }.buttonStyle(.bordered).tint(category == c ? .dwellio : .secondary)
+                .accessibilityAddTraits(category == c ? .isSelected : [])
             }
           }
         }
+        Text("\(filtered.count) pieces · \(countryName(activeCountry))").font(
+          .subheadline.weight(.semibold))
         Text(
-          "Dimension models are approximate. Tap a piece to \(selecting ? "add it":"open its lowest listed price")."
-        ).font(.caption).foregroundStyle(.secondary)
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 16) {
+          "Approximate 3D models. Tap a piece to \(selecting ? "add it" : "open its lowest listed price")."
+        )
+        .font(.caption).foregroundStyle(.secondary)
+        LazyVGrid(
+          columns: [
+            GridItem(.adaptive(minimum: textSize.isAccessibilitySize ? 280 : 160), spacing: 12)
+          ], spacing: 16
+        ) {
           ForEach(filtered) { p in
             Button {
               if let onChoose { onChoose(p) } else { shopping = p }
             } label: {
               VStack(alignment: .leading, spacing: 8) {
                 Room3D(spec: productSpec(p), items: [SceneItem(p)]).frame(height: 145)
-                  .allowsHitTesting(false)
+                  .background(Color.dwellioPreview).allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: 7) {
-                  Text(money(p.price, p.country)).font(.title2.weight(.semibold))
-                  Text(p.name).font(.subheadline.weight(.medium))
+                  Text(p.name).font(.subheadline.weight(.semibold))
                   Text(p.sizeLabel).font(.caption).foregroundStyle(.secondary)
+                  Text(money(p.price, p.country)).font(.title2.weight(.semibold))
                   if let row = recommendations.first(where: {
                     $0.productId == p.id && $0.deliveryStatus == "postcode_match"
                   }) {
                     Text(row.reason).font(.caption2).foregroundStyle(Color.dwellio)
                   }
                   Text("\(p.retailer) · recorded price").font(.caption2).foregroundStyle(.secondary)
+                  Label(
+                    selecting ? "Add piece" : "View price",
+                    systemImage: selecting ? "plus" : "arrow.up.right"
+                  )
+                  .font(.subheadline.weight(.semibold)).foregroundStyle(Color.dwellio).padding(
+                    .top, 4)
                 }.padding([.horizontal, .bottom], 14)
               }.frame(maxWidth: .infinity, alignment: .leading).background(
                 Color(uiColor: .secondarySystemGroupedBackground),
                 in: RoundedRectangle(cornerRadius: 16))
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plain).foregroundStyle(.primary)
           }
         }
         if filtered.isEmpty {
-          Text("No matching pieces. Try another search or category.").padding(.vertical, 24)
+          VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: "magnifyingglass").font(.title).foregroundStyle(.secondary)
+            Text("No matching pieces").font(.title2.weight(.semibold))
+            Text("Try another search or browse all furniture.").foregroundStyle(.secondary)
+            Button("Clear filters") {
+              query = ""
+              category = "All"
+            }.buttonStyle(.bordered).controlSize(.large)
+          }.padding(.vertical, 24)
         }
       }.padding(20).frame(maxWidth: 1100)
     }.background(Color(uiColor: .systemGroupedBackground)).navigationTitle(

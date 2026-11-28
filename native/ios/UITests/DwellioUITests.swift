@@ -1,6 +1,36 @@
 import XCTest
 
 final class DwellioUITests: XCTestCase {
+  @MainActor func testFriendlyNavigation() throws {
+    let app = XCUIApplication()
+    app.launch()
+    XCTAssertTrue(app.buttons["liveCamera"].waitForExistence(timeout: 20))
+    func capture(_ name: String) {
+      let attachment = XCTAttachment(screenshot: app.screenshot())
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+    capture("Refreshed home")
+    let sample = app.buttons["trySample"]
+    XCTAssertTrue(sample.exists)
+    if !sample.isHittable { app.swipeUp() }
+    sample.tap()
+    XCTAssertTrue(app.navigationBars["Sample room"].waitForExistence(timeout: 10))
+    app.terminate()
+    app.launch()
+    XCTAssertTrue(app.buttons["liveCamera"].waitForExistence(timeout: 20))
+    app.tabBars.buttons["Discover"].tap()
+    XCTAssertTrue(app.staticTexts["Find your next piece"].waitForExistence(timeout: 10))
+    capture("Refreshed Discover")
+    app.tabBars.buttons["Rooms"].tap()
+    let room = app.staticTexts["Sample room"]
+    if !room.isHittable { app.swipeUp() }
+    XCTAssertTrue(room.exists)
+    room.tap()
+    XCTAssertTrue(app.navigationBars["Sample room"].waitForExistence(timeout: 10))
+  }
+
   @MainActor func testLocalRoomJourney() throws {
     let app = XCUIApplication()
     app.launch()

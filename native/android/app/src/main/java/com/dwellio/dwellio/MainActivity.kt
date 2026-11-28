@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -82,6 +83,16 @@ fun Dwellio(store: AppStore) {
         if (dark)
             darkColorScheme(
                 primary = Color(0xffd3bce9),
+                onPrimary = Color(0xff352344),
+                primaryContainer = Color(0xff4f3e64),
+                onPrimaryContainer = Color(0xffeedcff),
+                onSurface = Color(0xffe8e1e7),
+                onSurfaceVariant = Color(0xffcec4cf),
+                surfaceVariant = Color(0xff49414b),
+                surfaceContainer = Color(0xff211d24),
+                surfaceContainerLow = Color(0xff1d1920),
+                surfaceContainerHigh = Color(0xff2c2730),
+                outlineVariant = Color(0xff4d4551),
                 surface = Color(0xff171519),
                 background = Color(0xff171519),
                 secondaryContainer = Color(0xff3d3449),
@@ -89,6 +100,15 @@ fun Dwellio(store: AppStore) {
         else
             lightColorScheme(
                 primary = plum,
+                onPrimary = Color.White,
+                primaryContainer = Color(0xffeadeef),
+                onPrimaryContainer = Color(0xff30203f),
+                onSurface = Color(0xff211d23),
+                onSurfaceVariant = Color(0xff625966),
+                surfaceContainer = Color(0xfff0ebe9),
+                surfaceContainerLow = Color(0xfff6f1ee),
+                surfaceContainerHigh = Color(0xffeae4e4),
+                outlineVariant = Color(0xffd5ccd6),
                 surface = Color(0xfffaf8f5),
                 background = Color(0xfffaf8f5),
                 secondaryContainer = Color(0xffeadeef),
@@ -523,113 +543,154 @@ private fun RoomsScreen(
     var accountOpen by remember { mutableStateOf(false) }
     var roomOptions by remember { mutableStateOf(false) }
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(320.dp),
+        modifier = Modifier.testTag("roomsGrid"),
+        columns = GridCells.Adaptive(300.dp),
         contentPadding = PaddingValues(20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        "Dwellio",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Row {
-                        IconButton({ accountOpen = true }, Modifier.size(48.dp)) {
-                            Icon(Icons.Default.AccountCircle, "Account (optional)")
-                        }
-                        Box {
-                            IconButton({ roomOptions = true }) {
-                                Icon(Icons.Default.MoreVert, "Room options")
-                            }
-                            DropdownMenu(roomOptions, { roomOptions = false }) {
-                                DropdownMenuItem(
-                                    text = { Text("Import backup") },
-                                    onClick = {
-                                        roomOptions = false
-                                        onImport()
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "See furniture\nin your room",
-                    style = MaterialTheme.typography.displaySmall,
+                    "Dwellio",
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    "Start with your camera. No account needed.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Spacer(Modifier.height(18.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(onLive, Modifier.testTag("liveCamera")) {
-                        Icon(Icons.Default.ViewInAr, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Live camera")
+                Spacer(Modifier.weight(1f))
+                IconButton({ accountOpen = true }) {
+                    Icon(Icons.Default.AccountCircle, "Account (optional)")
+                }
+                Box {
+                    IconButton({ roomOptions = true }) {
+                        Icon(Icons.Default.MoreVert, "Room options")
                     }
-                    TextButton(onNew) { Text("Enter room size") }
+                    DropdownMenu(roomOptions, { roomOptions = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Import backup") },
+                            onClick = {
+                                roomOptions = false
+                                onImport()
+                            },
+                        )
+                    }
                 }
             }
         }
-        if (rooms.isEmpty())
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    RoomVisual(demoSpec, demoItems, Modifier.fillMaxWidth().height(290.dp))
-                    Text("Try a different arrangement", style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        "Use Live camera for your space, or enter its size. Rooms save on this phone.",
-                        Modifier.padding(top = 8.dp),
-                    )
-                    Text(
-                        "Drag the model to look around · sample layout",
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(top = 12.dp),
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "See furniture in your room",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "Start with your camera. No account needed.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            RoomStartPanel(onLive, compact = rooms.isNotEmpty())
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
+                HomeActionRow(
+                    "Enter room size",
+                    "Already measured? Start with three sizes.",
+                    Icons.Default.Straighten,
+                    onNew,
+                )
+                if (rooms.isEmpty()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HomeActionRow(
+                        "Try a sample room",
+                        "Move furniture around before scanning your space.",
+                        Icons.Default.TouchApp,
+                        {
+                            store.run {
+                                val spec =
+                                    demoSpec.copy(
+                                        name = "Sample room",
+                                        country = state.country,
+                                        budget = if (state.country == "IN") 50000.0 else 1500.0,
+                                    )
+                                val sample =
+                                    Project.create(
+                                        spec,
+                                        demoItems.map {
+                                            it.copy(id = uid(), country = state.country)
+                                        },
+                                    )
+                                store.set(
+                                    store.state.value.copy(
+                                        projects = listOf(sample) + store.state.value.projects,
+                                    ),
+                                )
+                                onOpen(sample)
+                            }
+                        },
+                        "trySample",
                     )
                 }
             }
+        }
         if (rooms.isNotEmpty())
             item(span = { GridItemSpan(maxLineSpan) }) {
-                FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("Your rooms", style = MaterialTheme.typography.titleLarge)
-                    AssistChip(
-                        onClick = {},
-                        label = { Text("Saved on this phone") },
-                        leadingIcon = {
-                            Icon(Icons.Default.PhonelinkLock, null, Modifier.size(16.dp))
-                        },
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Your rooms",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(Icons.Default.PhonelinkLock, null, Modifier.size(16.dp))
+                        Text(
+                            "Saved on this phone",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         items(rooms, key = { it.id }) { p ->
-            Card(onClick = { onOpen(p) }) {
+            Card(
+                onClick = { onOpen(p) },
+                shape = RoundedCornerShape(16.dp),
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ),
+            ) {
                 val v = p.current
-                Box(Modifier.fillMaxWidth().height(225.dp)) {
+                Box(
+                    Modifier.fillMaxWidth()
+                        .height(200.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
+                ) {
                     if (v.image != null || v.spec.photo != null)
                         LocalPhoto(store.repo, v.image ?: v.spec.photo!!, Modifier.fillMaxSize())
                     else RoomVisual(v.spec, v.items, Modifier.fillMaxSize(), interactive = false)
                 }
-                Column(Modifier.padding(18.dp)) {
-                    Text(v.spec.name, style = MaterialTheme.typography.titleLarge)
-                    Text("${v.spec.type} · ${v.spec.style}", Modifier.padding(top = 4.dp))
-                    Text(
-                        "${v.items.size} pieces · ${p.versions.size} ${if(p.versions.size == 1) "version" else "versions"}",
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(v.spec.name, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            "${v.spec.type} · ${v.spec.style}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "${v.items.size} pieces · ${p.versions.size} ${if(p.versions.size == 1) "version" else "versions"}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                 }
             }
         }
@@ -642,6 +703,105 @@ private fun RoomsScreen(
         ) {
             Surface(Modifier.fillMaxSize()) { AccountScreen(store.account) { accountOpen = false } }
         }
+}
+
+@Composable
+private fun HomeActionRow(
+    title: String,
+    detail: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    tag: String = "",
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (tag.isEmpty()) Modifier else Modifier.testTag(tag))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun RoomStartPanel(onLive: () -> Unit, compact: Boolean = false) {
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        BoxWithConstraints {
+            val wide = maxWidth >= 620.dp
+            @Composable
+            fun Preview(modifier: Modifier) {
+                Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+                    RoomVisual(
+                        demoSpec,
+                        demoItems,
+                        Modifier.fillMaxWidth().height(if (wide) 248.dp else 190.dp),
+                    )
+                    Text(
+                        "Sample layout · drag to look around",
+                        Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            @Composable
+            fun Actions(modifier: Modifier) {
+                Column(modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!compact && !largeText)
+                        Text(
+                            "Try it in your space",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    if (!compact)
+                        Text(
+                            "Scan your room, then place furniture live.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    Button(
+                        onLive,
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("liveCamera"),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(Icons.Default.ViewInAr, null)
+                        Text("Live camera", Modifier.weight(1f).padding(horizontal = 12.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
+                    }
+                }
+            }
+            if (compact || largeText) Actions(Modifier.fillMaxWidth())
+            else if (wide)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Preview(Modifier.weight(1.1f))
+                    Actions(Modifier.weight(1f))
+                }
+            else
+                Column {
+                    Preview(Modifier.fillMaxWidth())
+                    Actions(Modifier.fillMaxWidth())
+                }
+        }
+    }
 }
 
 @Composable
@@ -703,84 +863,125 @@ fun CatalogScreen(
                     IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
             },
         )
-        if (!selecting)
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    profile
-                        ?.takeIf { it.country == country }
-                        ?.let { "For ${it.city}, ${countryName(country)}" }
-                        ?: "Explore ${countryName(country)}",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    if (country !in listOf("IN", "US"))
-                        "Your address is saved. Our catalog currently covers India and the United States."
-                    else if (postal.isNotBlank())
-                        "Postal code $postal · seller delivery needs confirmation"
-                    else "Add a country and address in Account for regional recommendations.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                recommendationNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            }
-        OutlinedTextField(
-            query,
-            { query = it },
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            label = { Text("Search furniture") },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            singleLine = true,
-        )
-        Row(
-            Modifier.padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (!selecting)
-                CountryControl(country) {
-                    country = it
-                    onCountryChange(it)
-                }
-            Text(
-                "${choices.size} source-linked pieces",
-                style = MaterialTheme.typography.labelMedium,
-            )
-        }
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            (listOf("All") +
-                    catalog.filter { it.country == country }.map { it.category }.distinct())
-                .forEach { c ->
-                    FilterChip(
-                        selected = category == c,
-                        onClick = { category = c },
-                        label = { Text(c.replace('_', ' ')) },
-                    )
-                }
-        }
-        Text(
-            "Dimension models are approximate. Tap a piece to ${if(selecting)"add it" else "open its lowest listed price"}.",
-            Modifier.padding(20.dp, 8.dp),
-            style = MaterialTheme.typography.bodySmall,
-        )
         LazyVerticalGrid(
+            modifier = Modifier.weight(1f).testTag("catalogGrid"),
             state = gridState,
             columns =
                 GridCells.Adaptive(if (LocalDensity.current.fontScale > 1.3f) 240.dp else 168.dp),
-            contentPadding = PaddingValues(20.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!selecting) {
+                        Text(
+                            profile
+                                ?.takeIf { it.country == country }
+                                ?.let { "For ${it.city}, ${countryName(country)}" }
+                                ?: "Find your next piece",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        CountryControl(country) {
+                            country = it
+                            category = "All"
+                            onCountryChange(it)
+                        }
+                    }
+                    OutlinedTextField(
+                        query,
+                        { query = it },
+                        Modifier.fillMaxWidth(),
+                        placeholder = { Text("Search furniture") },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = {
+                            if (query.isNotEmpty())
+                                IconButton({ query = "" }) {
+                                    Icon(Icons.Default.Close, "Clear search")
+                                }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true,
+                    )
+                    Row(
+                        Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        (listOf("All") +
+                                catalog
+                                    .filter { it.country == country }
+                                    .map { it.category }
+                                    .distinct())
+                            .forEach { c ->
+                                FilterChip(
+                                    selected = category == c,
+                                    onClick = { category = c },
+                                    label = { Text(c.replace('_', ' ')) },
+                                    leadingIcon = {
+                                        if (category == c)
+                                            Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                                    },
+                                )
+                            }
+                    }
+                    Text(
+                        "${choices.size} pieces · ${countryName(country)}",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        if (country !in listOf("IN", "US"))
+                            "Our catalog currently covers India and the United States."
+                        else if (postal.isNotBlank())
+                            "Postal code $postal · confirm delivery with the seller"
+                        else
+                            "Approximate 3D models. Tap a piece to ${if(selecting) "add it" else "open its lowest listed price"}.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    recommendationNotice?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             if (choices.isEmpty())
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text("No matching pieces. Try a different search or category.")
+                    Column(
+                        Modifier.padding(vertical = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.SearchOff,
+                            null,
+                            Modifier.size(32.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text("No matching pieces", style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            "Try another search or browse all furniture.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton({
+                            query = ""
+                            category = "All"
+                        }) {
+                            Text("Clear filters")
+                        }
+                    }
                 }
             items(choices, key = { it.id }) { p ->
-                Card(onClick = { onChoose(p) }) {
+                Card(
+                    onClick = { onChoose(p) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ),
+                ) {
                     val model = remember(p) { SceneItem.from(p).copy(x = 300.0, z = 300.0) }
                     RoomVisual(
                         RoomSpec(
@@ -789,25 +990,31 @@ fun CatalogScreen(
                             height = maxOf(1800.0, model.height),
                         ),
                         listOf(model),
-                        Modifier.fillMaxWidth().height(145.dp),
+                        Modifier.fillMaxWidth()
+                            .height(145.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainer),
                         onTap = { onChoose(p) },
                         interactive = false,
                     )
-                    Column(Modifier.padding(14.dp)) {
+                    Column(
+                        Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(p.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            p.sizeLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                         Text(
                             money(p.price, p.country),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            p.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
-                        Text(
-                            p.sizeLabel,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(top = 8.dp),
+                            "${p.retailer} · recorded price",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         recommendations
                             .firstOrNull { it.productId == p.id }
@@ -819,11 +1026,23 @@ fun CatalogScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                        Text(
-                            "${p.retailer} · recorded price",
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
+                        Row(
+                            Modifier.padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                if (selecting) "Add piece" else "View price",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Icon(
+                                if (selecting) Icons.Default.Add else Icons.Default.OpenInNew,
+                                null,
+                                Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }

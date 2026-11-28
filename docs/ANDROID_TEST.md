@@ -15,7 +15,9 @@ For signup/login/address setup, follow [Accounts](ACCOUNTS.md). Accounts need th
 
 The current APK includes the project's public settings. The address table and password-confirmed deletion function are deployed; 20 live account/isolation checks passed with temporary users that were removed afterwards. Verification-code emails and recovery still await custom SMTP: the project's default free email service rejected the code templates. For an initial signup test using a project team email, follow the default confirmation link and return to Log in. Code entry and general-user email delivery need the SMTP setup in the Accounts guide.
 
-Start with **Rooms → Live camera**, rather than Take photo or AI photo render. Mark floor corners in order, mark the ceiling edge, review each wall's estimated dimensions and choose a budget. **Try furniture** shows live 3D furniture; style chips change its colors immediately. Save room does not take a photo. [Full guided scan and physical-device checks](AR_TESTING.md). Install this 0.9.0 update to see the simpler setup; the hosted connection settings are preserved by an update.
+Start with **Rooms → Live camera**, rather than Take photo or AI photo render. Mark floor corners in order, mark the ceiling edge, review each wall's estimated dimensions and choose a budget. **Try furniture** shows live 3D furniture; style chips change its colors immediately. Save room does not take a photo. [Full guided scan and physical-device checks](AR_TESTING.md). Install this 0.10.0 update to see the refreshed interface and simpler setup; the hosted connection settings are preserved by an update.
+
+Try **Try a sample room** from the first-use home screen to open an editable local layout without entering any details.
 
 Try these with airplane mode enabled (after any one-time AR-service installation):
 

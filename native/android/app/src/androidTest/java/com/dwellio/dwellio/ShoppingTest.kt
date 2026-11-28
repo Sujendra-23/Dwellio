@@ -18,7 +18,7 @@ class ShoppingTest {
     fun tappingProductOpensExactSellerListing() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.packageName.endsWith(".dev"))
-        Repository(context).save(LocalState())
+        Repository(context).save(LocalState(country = "IN"))
         Intents.init()
         try {
             Intents.intending(hasAction(Intent.ACTION_VIEW))

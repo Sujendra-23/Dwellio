@@ -68,3 +68,12 @@ Native checks verified November 25, 2026; hosted account checks November 26; loc
 - Account identity/address uses Supabase separately. There is no remote room library, photo upload/sync or account-based project recovery. Account configuration, database migration, email-code templates/SMTP and deletion-function deployment are described in `docs/ACCOUNTS.md`.
 
 Physical AR scale/tracking, LiDAR, live multilingual audio/echo/Bluetooth, real camera behavior, hosted signup/verification/recovery emails, native UI against real hosted accounts, TalkBack/VoiceOver and OEM behavior still require device/account checks. The hosted deletion function was verified separately with temporary accounts. Shopping compares connected exact-product item prices; checkout shipping, tax, availability and the cheapest total across the whole market are not guaranteed.
+
+
+## UI refresh — November 28, version 0.10.0
+
+- Home combines the interactive sample scene and a clear Live camera action. Try a sample room opens an editable local copy without a form. The start panel becomes compact once rooms exist, or at accessibility text sizes, so useful actions and saved rooms stay easier to reach.
+- Discover has scrollable filters on Android, selected-category checkmarks, direct search clearing, recoverable empty results and clear View price/Add piece cues. Product models, dimensions, seller identity and recorded-price caveats remain visible. Existing shopping links still open the exact seller listing.
+- Android release/lint and 22 Kotlin core tests pass. Six focused phone UI checks cover sample creation/reopen, search recovery, guest setup, local planning and seller intents; two tablet and two large-text variants also pass. These checks use the emulator development package and intercepted seller intents; no real account, photo or paid AI request was used.
+- iOS Simulator and unsigned device builds pass. iPhone/iPad screenshots cover Home and Discover in light/dark and accessibility text. The XCUITest runner remains blocked by this Mac's Simulator service hub/lockdown connection failure, so the new iOS end-to-end navigation test has no passing run claimed.
+- Verification screenshots/logs are under `output/verification/native/ui-refresh/`. The APK retains the existing development signing certificate; configured private credentials are absent from the APK and tracked source. No physical-phone installation was performed in this UI update.

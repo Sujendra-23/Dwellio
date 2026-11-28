@@ -4,9 +4,9 @@ Native interior-design apps: **Kotlin + Jetpack Compose for Android** and **Swif
 
 ## Test on Android
 
-The source repository and test release are private. Sign in to the GitHub account with repository access to download the APK. Local builds are generated under `output/` and are excluded from Git.
+Source and Android test releases are available on GitHub. Local builds are generated under `output/` and are excluded from Git.
 
-Install [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.9.0/Dwellio-test.apk), version **0.9.0 (9)**, on Android 7.0 or later. Install as an update to retain rooms from the earlier app. Export a `.dwellio` backup before uninstalling or changing phones. This uses the existing development signing key and is a test build. [Testing guide](docs/ANDROID_TEST.md).
+Install [Dwellio-test.apk](https://github.com/Sujendra-23/Dwellio/releases/download/v0.10.0/Dwellio-test.apk), version **0.10.0 (10)**, on Android 7.0 or later. Install as an update to retain rooms from the earlier app. Export a `.dwellio` backup before uninstalling or changing phones. This uses the existing development signing key and is a test build. [Testing guide](docs/ANDROID_TEST.md).
 
 Start with **Live camera**: mark floor corners and a ceiling edge, review the estimated wall dimensions, choose a budget, then try furniture and style colors over the moving camera. Save locally without taking a photo, or choose Snapshot explicitly. [Guided scan instructions and limitations](docs/AR_TESTING.md). **New room** remains available for manual measurements/photo projects. Tap furniture to open its lowest listed exact-product seller.
 

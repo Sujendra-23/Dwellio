@@ -13,3 +13,9 @@ Room storage is on-device, with no project sync or automatic cloud backup. Optio
 QA: inspect native phone and expanded layouts, light/dark and enlarged text in one batched pass; fix demonstrated defects once and confirm once.
 
 Setup uses progressive disclosure: Home has one primary Live camera action, Enter room size as secondary, Account in the avatar and Import backup under Room options/Settings. Manual setup starts with three size fields; advanced room details and photos expand only on request. Camera scan review shows essential measurements with editable preference defaults and an optional wall list. Account signup has two fields; address collection starts only after Add a shopping address. Keep forms readable in a centred column on tablets. Avoid implementation names in ordinary product copy.
+
+Home groups the interactive sample scene with one full-width Live camera button. On tablets this preview and action sit side by side; on phones they stack. Secondary actions use simple icon-and-chevron rows. Try a sample room creates a local, editable copy in the current shopping region. Saved room cards use a preview, readable title and clear navigation cue; storage status is text rather than an inactive chip.
+
+Discover scrolls its filters with its products on Android so larger text cannot consume the whole browsing viewport. Selected categories have a checkmark as well as color. Product tiles show name, dimensions, recorded price, seller and an explicit View price/Add piece cue. Search can be cleared directly; empty results offer Clear filters. Neutral preview surfaces and semantic plum colors work in both appearances.
+
+Once rooms exist, Home uses a compact camera action so saved projects appear sooner. Accessibility text sizes also use the compact start panel, keeping camera access ahead of the optional sample preview.

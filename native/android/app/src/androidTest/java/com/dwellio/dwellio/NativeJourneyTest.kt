@@ -49,8 +49,8 @@ class NativeJourneyTest {
         }
         scenario.close()
         scenario = ActivityScenario.launch(Intent(context, MainActivity::class.java))
-        rule.onNodeWithText("My room").assertExists()
-        rule.onNodeWithText("My room").performScrollTo().performClick()
+        rule.onNodeWithTag("roomsGrid").performScrollToNode(hasText("My room"))
+        rule.onNodeWithText("My room").assertExists().performClick()
         rule.onRoot().printToLog("DwellioTest")
         FileOutputStream(
                 File(
