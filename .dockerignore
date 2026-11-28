@@ -1,0 +1,13 @@
+*
+!server/
+server/*
+!server/main.py
+!server/ai.py
+!server/offers.py
+!server/realtime.py
+!server/recommendations.py
+!server/requirements.txt
+!server/Dockerfile
+!assets/
+assets/*
+!assets/catalog.json

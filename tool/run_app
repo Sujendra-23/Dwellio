@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+if [ ! -x "$project_dir/server/.venv/bin/python" ]; then
+  python3 -m venv "$project_dir/server/.venv"
+  "$project_dir/server/.venv/bin/python" -m pip install --quiet 'python-dotenv>=1,<2'
+fi
+exec "$project_dir/server/.venv/bin/python" "$project_dir/tool/run_app.py" "$@"

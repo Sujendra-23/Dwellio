@@ -1,0 +1,63 @@
+#!/bin/sh
+# Keep macOS File Provider metadata out of signed iOS build products.
+set -eu
+
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+
+if [ "$(uname -s)" != "Darwin" ]; then
+  cd "$project_dir"
+  exec flutter "$@"
+fi
+
+native_dir="$HOME/Library/Caches/Dwellio/native-source"
+marker="$native_dir/.dwellio-native-workspace"
+
+if [ "$project_dir" = "$native_dir" ]; then
+  exec flutter "$@"
+fi
+
+if [ -d "$native_dir" ] && [ ! -f "$marker" ]; then
+  echo "Refusing to replace an unmarked native build directory: $native_dir" >&2
+  exit 1
+fi
+
+mkdir -p "$native_dir"
+touch "$marker"
+
+# Excluded generated files stay in the build copy. Credentials stay in source.
+# Without -E/-X, rsync does not copy Finder extended attributes.
+rsync -rlpt --delete \
+  --exclude='.dwellio-native-workspace' \
+  --exclude='.git/' \
+  --exclude='.env' \
+  --exclude='.env.*' \
+  --exclude='.rocketride/' \
+  --exclude='.idea/' \
+  --exclude='.DS_Store' \
+  --exclude='/.dart_tool' \
+  --exclude='/build' \
+  --exclude='/output/' \
+  --exclude='node_modules/' \
+  --exclude='.venv/' \
+  --exclude='/server/' \
+  --exclude='/pipelines/' \
+  --exclude='.gradle/' \
+  --exclude='.kotlin/' \
+  --exclude='Pods/' \
+  --exclude='.symlinks/' \
+  --exclude='ephemeral/' \
+  --exclude='local.properties' \
+  --exclude='Generated.xcconfig' \
+  --exclude='GeneratedPluginRegistrant.java' \
+  --exclude='GeneratedPluginRegistrant.h' \
+  --exclude='GeneratedPluginRegistrant.m' \
+  --exclude='flutter_export_environment.sh' \
+  "$project_dir/" "$native_dir/"
+
+# Make the usual artifact path available from the source workspace as well.
+if [ ! -e "$project_dir/build" ] && [ ! -L "$project_dir/build" ]; then
+  ln -s "$native_dir/build" "$project_dir/build"
+fi
+
+cd "$native_dir"
+exec flutter "$@"

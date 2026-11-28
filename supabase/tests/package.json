@@ -1,0 +1,1 @@
+{"name":"dwellio-account-policy-tests","private":true,"type":"module","scripts":{"test":"node account-rls.mjs && node ai-ledger.mjs"},"devDependencies":{"@electric-sql/pglite":"0.6.0"}}

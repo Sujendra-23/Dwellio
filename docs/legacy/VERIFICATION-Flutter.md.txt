@@ -1,0 +1,32 @@
+# Verification — development build 0.2.0+2
+
+Checks performed on November 23, 2026. These are development checks, not store certification.
+
+## Completed
+
+- Flutter static analysis: no issues.
+- 17 Flutter tests: native app shells, camera failure/retry/timeout, geometry, budget/country filters, fixed furniture, immutable history/branches/merge, photo validation, import, backup recovery, voice intents and exact-product price ranking.
+- 13 server tests with mocked upstream services: authenticated access, idempotency, image/brief validation, private preview access, account deletion identity/prefix isolation, provider request contracts, secret-key exclusion, retailer unit conversion, live price SKU/currency checks, postcode feeds and out-of-stock exclusion.
+- Four local camera-bridge security tests.
+- Android emulator journey: sample layout, 3D, product-price route and expected seller URL, replacement, undo/redo, history restore, room brief, measured existing furniture, dark mode and 1.8× text. Seller launching is captured in the test so checkout/browser state cannot interrupt it.
+- iPhone 17 Pro simulator journey: the same complete room/editing/shopping/form/history/dark/large-text sequence passed.
+- A real read-only IKEA JSON-LD price refresh succeeded for an exact catalog SKU. This confirms the refresh path, not a market-wide cheapest-price claim.
+- Supabase SQL grammar parsed: 32 statements and four PL/pgSQL functions. The migration has not been executed against a live Supabase project.
+
+Screenshots from the native journey are in `output/validation/device`. They use an explicitly labeled sample room and catalog data, not user camera photos.
+
+## Android package
+
+`output/android/Dwellio-test.apk`: version 0.2.0, code 2, 56,824,758 bytes. Signature verified; it uses the same development certificate as the previous test APK. Android SDK 24+; target 36; arm64, armv7 and x86_64. No `.env` file is bundled. SHA-256 is recorded in `output/android/SHA256SUMS.txt`.
+
+The release-mode APK was installed over the development app and its normal home screen was visually verified. It opens the app rather than the integration-test harness. The native staging helper now excludes generated plugin registrants so test registration does not leak into a subsequent release build.
+
+## Pending live or physical verification
+
+Supabase and OpenAI credentials are still blank. Real sign-in, callbacks, database RLS, private sync, account deletion and paid AI generation have not been tested against the user's account. Follow `CLOUD_SETUP.md` before enabling these in a distributed build.
+
+Photo-picker activity recovery, real phone microphone permissions/transcription, TalkBack/VoiceOver, iPad layouts and physical LiDAR accuracy need device testing. RoomPlan sizes are estimates for manual correction. Store signing, API hosting and store distribution are not configured.
+
+The catalog currently has IKEA listings only. Additional sellers need authorized exact-product feeds. Price comparison is by listed item price within one country/currency; shipping, tax, discounts and unverified delivery prevent a guaranteed lowest checkout total. When the service is disconnected, product taps use labeled recorded listings.
+
+AR, collaboration, photoreal licensed product assets and realtime multilingual dialogue remain advanced capabilities, listed in `MOBILE_ROADMAP.md`.

@@ -1,0 +1,64 @@
+.rocketride/
+.env
+.env.*
+!.env.example
+
+# Flutter and Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Local editor and machine configuration
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Private signing material
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/key.properties
+
+# Local Python tooling
+__pycache__/
+*.pyc
+server/.venv/
+server/.data/
+server/.pytest_cache/
+
+# JavaScript test dependencies
+node_modules/
+supabase/.temp/
+
+# Generated builds, test captures and local agent state
+/output/
+/build [0-9]*/
+/.claude/
+/.github/modernize/
+*.apk
+*.aab
+*.ipa
+*.app/
+*.dSYM/
+*.xcarchive/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p8
+
+# These may be local symlinks into machine caches instead of directories.
+build
+build [0-9]*
+.gradle
+.build
+node_modules

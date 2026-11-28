@@ -1,0 +1,518 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		106FB37BFD9632743DB39CB3 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB194466D40529711ED0508 /* AccountView.swift */; };
+		141B338810BC6032D29D2049 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559C766C63E873193DE5EF99 /* Capture.swift */; };
+		1CA511D6F79BBBE0F5F5B376 /* SpatialVoiceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEDEB760BED59EC35E13EDCB /* SpatialVoiceModels.swift */; };
+		38782C88FA591EF094764D9E /* account-config.json in Resources */ = {isa = PBXBuildFile; fileRef = ECA2AB75E5DAE3D32472B440 /* account-config.json */; };
+		4798CDA0B48B91DB14875266 /* LiveConversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422FE94ACC7DA74B9EF8A321 /* LiveConversation.swift */; };
+		4D26719FE97FF75477FD8FEE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2A692CC5465F3F610926259E /* Assets.xcassets */; };
+		593AE93E55FEE4DD2C7AEB6F /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E665FCC7347A166CEC8347F /* Storage.swift */; };
+		5C658891ABB0B400CA2B0103 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC6ADD31EB43D519220E445 /* AccountStore.swift */; };
+		6457E494E167DD8F60F4514A /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = FB5C37E7DA7ACC5DB4AB8212 /* catalog.json */; };
+		8789D04B9C51F7113AFFC4CA /* DwellioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AB3773FB72BB75C0AFEEC5 /* DwellioApp.swift */; };
+		8D315955793E31ACF923F592 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44989B561C8D5622F1967C0D /* Domain.swift */; };
+		90752B5C1AC5EDE4F5BD6B78 /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31195B67D3307A63E26CF9E /* RoomView.swift */; };
+		A16DC689D98D8E62152F45FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38E899A5EDBBB6A7785A54B /* SettingsView.swift */; };
+		A2D353F74299BE76097DA9C2 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75382184DD15C5E6DA468196 /* Foundation.framework */; };
+		ACD8A125482FF9510897CAB5 /* LiveConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40078BD6A2A8B2AFF42F8A0 /* LiveConversationView.swift */; };
+		B72ADFDDC803F870B8B07A27 /* AccountModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040A5C3849FE65B3AFF9396E /* AccountModels.swift */; };
+		C29B6CE863A5A36395B08BD4 /* ARPlacementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E950963212C3BFC3BBE1588 /* ARPlacementView.swift */; };
+		CAF2418F231391A678FC8CE6 /* EditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B42306545ECAC74E0CC86C3 /* EditorView.swift */; };
+		D140AE505A8E3EAA9492BEAE /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 75382184DD15C5E6DA468196 /* Foundation.framework */; };
+		E644165382F76AFAD959DD13 /* DesignService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218D03986BA9BBAACA66EBE1 /* DesignService.swift */; };
+		EBE06D3CEDB55463E9E4ACFF /* DwellioUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3A0EF6D9B2DD3884B9611 /* DwellioUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		191474DE94C6C4568CAEE55F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DE54CA74DD734D3703916B0D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A415723D83FDDEF5073A6143;
+			remoteInfo = Dwellio;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		040A5C3849FE65B3AFF9396E /* AccountModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AccountModels.swift; path = Core/AccountModels.swift; sourceTree = "<group>"; };
+		0E665FCC7347A166CEC8347F /* Storage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Storage.swift; path = App/Storage.swift; sourceTree = "<group>"; };
+		0E950963212C3BFC3BBE1588 /* ARPlacementView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ARPlacementView.swift; path = App/ARPlacementView.swift; sourceTree = "<group>"; };
+		1B42306545ECAC74E0CC86C3 /* EditorView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = EditorView.swift; path = App/EditorView.swift; sourceTree = "<group>"; };
+		218D03986BA9BBAACA66EBE1 /* DesignService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DesignService.swift; path = App/DesignService.swift; sourceTree = "<group>"; };
+		2A692CC5465F3F610926259E /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		35AB3773FB72BB75C0AFEEC5 /* DwellioApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DwellioApp.swift; path = App/DwellioApp.swift; sourceTree = "<group>"; };
+		422FE94ACC7DA74B9EF8A321 /* LiveConversation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveConversation.swift; path = App/LiveConversation.swift; sourceTree = "<group>"; };
+		44989B561C8D5622F1967C0D /* Domain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Domain.swift; path = Core/Domain.swift; sourceTree = "<group>"; };
+		559C766C63E873193DE5EF99 /* Capture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Capture.swift; path = App/Capture.swift; sourceTree = "<group>"; };
+		6CB194466D40529711ED0508 /* AccountView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AccountView.swift; path = App/AccountView.swift; sourceTree = "<group>"; };
+		75382184DD15C5E6DA468196 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		79490895843643C2B8766F92 /* Dwellio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dwellio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A38E899A5EDBBB6A7785A54B /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = App/SettingsView.swift; sourceTree = "<group>"; };
+		B31195B67D3307A63E26CF9E /* RoomView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoomView.swift; path = App/RoomView.swift; sourceTree = "<group>"; };
+		BEDEB760BED59EC35E13EDCB /* SpatialVoiceModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SpatialVoiceModels.swift; path = Core/SpatialVoiceModels.swift; sourceTree = "<group>"; };
+		C40078BD6A2A8B2AFF42F8A0 /* LiveConversationView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveConversationView.swift; path = App/LiveConversationView.swift; sourceTree = "<group>"; };
+		ECA2AB75E5DAE3D32472B440 /* account-config.json */ = {isa = PBXFileReference; includeInIndex = 1; path = "account-config.json"; sourceTree = "<group>"; };
+		F7FB9F0810D960630B3AEA1C /* DwellioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DwellioUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FAF3A0EF6D9B2DD3884B9611 /* DwellioUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DwellioUITests.swift; sourceTree = "<group>"; };
+		FB5C37E7DA7ACC5DB4AB8212 /* catalog.json */ = {isa = PBXFileReference; includeInIndex = 1; path = catalog.json; sourceTree = "<group>"; };
+		FBC6ADD31EB43D519220E445 /* AccountStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AccountStore.swift; path = App/AccountStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		424CD567D44DA056485646C2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D140AE505A8E3EAA9492BEAE /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9121007334C59157FADA7601 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2D353F74299BE76097DA9C2 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A931804EF32391B55647CC1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FB5C37E7DA7ACC5DB4AB8212 /* catalog.json */,
+				ECA2AB75E5DAE3D32472B440 /* account-config.json */,
+				2A692CC5465F3F610926259E /* Assets.xcassets */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		1A1DDF0B417C50B5447E8341 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				FAF3A0EF6D9B2DD3884B9611 /* DwellioUITests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		50CF2D4749E9800B49E38332 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F05A64D543722AA5705B03C3 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		944EDD9FEF31A8089B40823B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				79490895843643C2B8766F92 /* Dwellio.app */,
+				F7FB9F0810D960630B3AEA1C /* DwellioUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BA40F594BF9276FC12FC7F39 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				0E950963212C3BFC3BBE1588 /* ARPlacementView.swift */,
+				FBC6ADD31EB43D519220E445 /* AccountStore.swift */,
+				6CB194466D40529711ED0508 /* AccountView.swift */,
+				559C766C63E873193DE5EF99 /* Capture.swift */,
+				218D03986BA9BBAACA66EBE1 /* DesignService.swift */,
+				35AB3773FB72BB75C0AFEEC5 /* DwellioApp.swift */,
+				1B42306545ECAC74E0CC86C3 /* EditorView.swift */,
+				422FE94ACC7DA74B9EF8A321 /* LiveConversation.swift */,
+				C40078BD6A2A8B2AFF42F8A0 /* LiveConversationView.swift */,
+				B31195B67D3307A63E26CF9E /* RoomView.swift */,
+				A38E899A5EDBBB6A7785A54B /* SettingsView.swift */,
+				0E665FCC7347A166CEC8347F /* Storage.swift */,
+				040A5C3849FE65B3AFF9396E /* AccountModels.swift */,
+				44989B561C8D5622F1967C0D /* Domain.swift */,
+				BEDEB760BED59EC35E13EDCB /* SpatialVoiceModels.swift */,
+			);
+			name = Sources;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		C3AD8916E391CC49CE623256 = {
+			isa = PBXGroup;
+			children = (
+				944EDD9FEF31A8089B40823B /* Products */,
+				50CF2D4749E9800B49E38332 /* Frameworks */,
+				BA40F594BF9276FC12FC7F39 /* Sources */,
+				0A931804EF32391B55647CC1 /* Resources */,
+				1A1DDF0B417C50B5447E8341 /* UITests */,
+			);
+			sourceTree = "<group>";
+		};
+		F05A64D543722AA5705B03C3 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				75382184DD15C5E6DA468196 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		328FB3CC6EC3FAE3144C925D /* DwellioUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 065919269C71EACF1B0203A5 /* Build configuration list for PBXNativeTarget "DwellioUITests" */;
+			buildPhases = (
+				476A2631337A1D4AF7EC5A72 /* Sources */,
+				424CD567D44DA056485646C2 /* Frameworks */,
+				728E99BF43091D369E0FD443 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A26F7D88D7ED90B8A030C45C /* PBXTargetDependency */,
+			);
+			name = DwellioUITests;
+			productName = DwellioUITests;
+			productReference = F7FB9F0810D960630B3AEA1C /* DwellioUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A415723D83FDDEF5073A6143 /* Dwellio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1509CE2515D45CA763165C95 /* Build configuration list for PBXNativeTarget "Dwellio" */;
+			buildPhases = (
+				B0553A8598E1A5F44E9A3266 /* Sources */,
+				9121007334C59157FADA7601 /* Frameworks */,
+				2142DBE13017C7A402DA8133 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Dwellio;
+			productName = Dwellio;
+			productReference = 79490895843643C2B8766F92 /* Dwellio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DE54CA74DD734D3703916B0D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = B47AB773A992DEE5E13E6C97 /* Build configuration list for PBXProject "Dwellio" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C3AD8916E391CC49CE623256;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 944EDD9FEF31A8089B40823B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A415723D83FDDEF5073A6143 /* Dwellio */,
+				328FB3CC6EC3FAE3144C925D /* DwellioUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		2142DBE13017C7A402DA8133 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6457E494E167DD8F60F4514A /* catalog.json in Resources */,
+				38782C88FA591EF094764D9E /* account-config.json in Resources */,
+				4D26719FE97FF75477FD8FEE /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		728E99BF43091D369E0FD443 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		476A2631337A1D4AF7EC5A72 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBE06D3CEDB55463E9E4ACFF /* DwellioUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0553A8598E1A5F44E9A3266 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C29B6CE863A5A36395B08BD4 /* ARPlacementView.swift in Sources */,
+				5C658891ABB0B400CA2B0103 /* AccountStore.swift in Sources */,
+				106FB37BFD9632743DB39CB3 /* AccountView.swift in Sources */,
+				141B338810BC6032D29D2049 /* Capture.swift in Sources */,
+				E644165382F76AFAD959DD13 /* DesignService.swift in Sources */,
+				8789D04B9C51F7113AFFC4CA /* DwellioApp.swift in Sources */,
+				CAF2418F231391A678FC8CE6 /* EditorView.swift in Sources */,
+				4798CDA0B48B91DB14875266 /* LiveConversation.swift in Sources */,
+				ACD8A125482FF9510897CAB5 /* LiveConversationView.swift in Sources */,
+				90752B5C1AC5EDE4F5BD6B78 /* RoomView.swift in Sources */,
+				A16DC689D98D8E62152F45FC /* SettingsView.swift in Sources */,
+				593AE93E55FEE4DD2C7AEB6F /* Storage.swift in Sources */,
+				B72ADFDDC803F870B8B07A27 /* AccountModels.swift in Sources */,
+				8D315955793E31ACF923F592 /* Domain.swift in Sources */,
+				1CA511D6F79BBBE0F5F5B376 /* SpatialVoiceModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A26F7D88D7ED90B8A030C45C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Dwellio;
+			target = A415723D83FDDEF5073A6143 /* Dwellio */;
+			targetProxy = 191474DE94C6C4568CAEE55F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6F06CF20935E7F88772D4220 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dwellio.dwellio.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Dwellio;
+			};
+			name = Debug;
+		};
+		9F98D55D260B039D884399D0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dwellio.dwellio.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Dwellio;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A33DE8E964F97AE60055C1AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C489990F37CEC60550501854 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Resources/Simulator.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.dwellio.dwellio;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D18696556D16280AA03829F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FB971368CC4C6221D8E3A52E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Resources/Simulator.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.dwellio.dwellio.dev;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		065919269C71EACF1B0203A5 /* Build configuration list for PBXNativeTarget "DwellioUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9F98D55D260B039D884399D0 /* Release */,
+				6F06CF20935E7F88772D4220 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1509CE2515D45CA763165C95 /* Build configuration list for PBXNativeTarget "Dwellio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C489990F37CEC60550501854 /* Release */,
+				FB971368CC4C6221D8E3A52E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B47AB773A992DEE5E13E6C97 /* Build configuration list for PBXProject "Dwellio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D18696556D16280AA03829F0 /* Debug */,
+				A33DE8E964F97AE60055C1AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = DE54CA74DD734D3703916B0D /* Project object */;
+}

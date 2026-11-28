@@ -1,0 +1,18 @@
+project_id = "dwellio"
+
+# The handler independently verifies the user JWT and current password.
+[functions.delete-account]
+verify_jwt = false
+
+# Personal service codes are checked inside the handler, never embedded keys.
+[functions.ai-processor]
+verify_jwt = false
+
+# Hosted customization requires a custom SMTP provider on a new free project.
+[auth.email.template.confirmation]
+subject = "Verify your Dwellio email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Dwellio password"
+content_path = "./supabase/templates/recovery.html"

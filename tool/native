@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Build the Kotlin/Compose and SwiftUI apps without Flutter or embedded secrets."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import base64
+import shlex
+from urllib.parse import urlparse
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = Path.home() / "Library/Caches/Dwellio"
+STAGE = CACHE / "native-workspace"
+
+
+def run(args, **kwargs):
+    return subprocess.run([str(a) for a in args], check=True, **kwargs)
+
+
+def public_account_config():
+    # Only these public Supabase values may enter a mobile build. Never evaluate
+    # .env as shell code or copy it, a provider key, or a service-role key.
+    names = {"SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY"}
+    values = {}
+    env_file = ROOT/".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            match = re.match(r"^\s*(?:export\s+)?([A-Z_]+)\s*=\s*(.*)$", line)
+            if match and match[1] in names:
+                tokens = shlex.split(match[2], comments=True)
+                values[match[1]] = tokens[0] if tokens else ""
+    for name in names:
+        if name in os.environ: values[name] = os.environ[name].strip()
+    url = values.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = (values.get("SUPABASE_PUBLISHABLE_KEY") or values.get("SUPABASE_ANON_KEY") or "").strip()
+    if not url or not key: return {"url": "", "publishableKey": ""}
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path:
+        raise SystemExit("SUPABASE_URL must be an HTTPS project origin without credentials or a path.")
+    anon = False
+    try:
+        payload = key.split(".")[1]
+        anon = json.loads(base64.urlsafe_b64decode(payload + "="*((4-len(payload)%4)%4))).get("role") == "anon"
+    except (ValueError, IndexError, TypeError): pass
+    if len(key)>4096 or not (key.startswith("sb_publishable_") or anon):
+        raise SystemExit("Use a Supabase publishable/anon key for mobile builds. Secret/service-role keys are forbidden.")
+    return {"url": url, "publishableKey": key}
+
+
+def stage(platform):
+    source, destination = ROOT / "native" / platform, STAGE / platform
+    destination.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "darwin":
+        # Enumerate with POSIX APIs: Foundation's recursive enumerator can silently
+        # skip unmaterialized File Provider directories on iCloud Desktop.
+        files = []
+        for folder, directories, names in os.walk(source, followlinks=False):
+            directories[:] = [d for d in directories if not d.startswith(".") and
+                not re.match(r"^build(?: \d+)?$", d) and d not in {"DerivedData", "xcuserdata"} and
+                not (Path(folder)/d).is_symlink()]
+            for name in names:
+                path = Path(folder)/name
+                if not name.startswith(".") and name != "local.properties" and not path.is_symlink():
+                    files.append(str(path.relative_to(source)))
+        manifest = CACHE / f"stage-{platform}-files.json"
+        manifest.write_text(json.dumps(files))
+        script = CACHE / f"stage-native-{platform}.swift"
+        script.write_text(r'''
+import Foundation
+let fm = FileManager.default
+let src = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+let dst = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+let paths = try JSONDecoder().decode([String].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
+for relative in paths {
+    let url = src.appendingPathComponent(relative)
+    let target = dst.appendingPathComponent(relative)
+    try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+    var coordinationError: NSError?
+    var copyError: Error?
+    NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: .withoutChanges, error: &coordinationError) { coordinated in
+        do {
+            let data = try Data(contentsOf: coordinated)
+            if (try? Data(contentsOf: target)) != data { try data.write(to: target, options: .atomic) }
+            guard try Data(contentsOf: target) == data else { throw CocoaError(.fileWriteUnknown) }
+        } catch { copyError = error }
+    }
+    if let error = coordinationError ?? copyError as NSError? { throw error }
+}
+print("Staged \(paths.count) native source/resource files.")
+''')
+        run(["swift", script, source, destination, manifest])
+    else:
+        shutil.copytree(source, destination, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("build", ".gradle", ".build", "xcuserdata", "local.properties"))
+    if platform == "android":
+        sdk = Path(os.getenv("ANDROID_HOME", os.getenv("ANDROID_SDK_ROOT", str(Path.home()/"Library/Android/sdk"))))
+        (destination / "local.properties").write_text(f"sdk.dir={sdk}\n")
+        (destination / "gradlew").chmod(0o755)
+    config_path = destination/("app/src/main/assets/account-config.json" if platform == "android" else "Resources/account-config.json")
+    config_path.write_text(json.dumps(public_account_config())+"\n")
+    return destination
+
+
+def android_env():
+    env = os.environ.copy()
+    if not env.get("JAVA_HOME"):
+        java = Path("/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home")
+        if java.exists():
+            env["JAVA_HOME"] = str(java)
+    return env
+
+
+def publish_apk(project):
+    apk = project / "app/build/outputs/apk/release/app-release.apk"
+    sdk = Path(os.getenv("ANDROID_HOME", os.getenv("ANDROID_SDK_ROOT", str(Path.home()/"Library/Android/sdk"))))
+    versions = sorted((sdk/"build-tools").iterdir(), key=lambda p: tuple(int(n) for n in re.findall(r"\d+", p.name)))
+    signer = versions[-1]/"apksigner"
+    def certificate(path):
+        result = run([signer, "verify", "--print-certs", path], capture_output=True, text=True).stdout
+        return re.search(r"Signer #1 certificate SHA-256 digest: (\w+)", result).group(1)
+    cert = certificate(apk)
+    output = ROOT/"output/android"
+    output.mkdir(parents=True, exist_ok=True)
+    target = output/"Dwellio-test.apk"
+    if target.exists() and certificate(target) != cert:
+        raise SystemExit("Signing certificate changed. Existing APK was preserved; check the development keystore.")
+    temporary = output/"Dwellio-test.pending.apk"
+    shutil.copyfile(apk, temporary)
+    temporary.replace(target)
+    digest = hashlib.sha256(apk.read_bytes()).hexdigest()
+    (output/"SHA256SUMS.txt").write_text(f"{digest}  Dwellio-test.apk\n")
+    metadata = json.loads((apk.parent/"output-metadata.json").read_text())["elements"][0]
+    account_config = json.loads((project/"app/src/main/assets/account-config.json").read_text())
+    (output/"build-info.json").write_text(json.dumps({"version":metadata["versionName"], "versionCode":metadata["versionCode"],
+        "applicationId":"com.dwellio.dwellio", "platform":"native Kotlin + Jetpack Compose",
+        "minSdk":24, "targetSdk":36, "bytes":apk.stat().st_size, "sha256":digest,
+        "signing":"development key — local testing", "certificateSha256":cert,
+        "projectStorage":"device_only", "aiDefault":"off", "flutterRuntime":False,
+        "accountProvider":"Supabase Auth + private address profile", "accountsConfigured":bool(account_config["url"])},indent=2)+"\n")
+    print(f"Android test APK: {target}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["android", "android-test", "ios", "ios-device", "ios-test", "swift-test", "stage"])
+    parser.add_argument("--device", help="iOS simulator UDID for build/test; Android serial for --install")
+    parser.add_argument("--install", action="store_true", help="Install the verified Android test APK without clearing app data")
+    args = parser.parse_args()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    if args.command == "stage":
+        stage("android"); stage("ios"); return
+    if args.command.startswith("android"):
+        project = stage("android")
+        tasks = [":app:testDebugUnitTest", ":app:connectedDebugAndroidTest"] if args.command.endswith("test") else [":app:assembleRelease", ":app:lintRelease"]
+        run(["./gradlew", *tasks], cwd=project, env=android_env())
+        if args.command == "android":
+            publish_apk(project)
+            if args.install:
+                sdk = Path(os.getenv("ANDROID_HOME", str(Path.home()/"Library/Android/sdk")))
+                adb = [sdk/"platform-tools/adb"] + (["-s", args.device] if args.device else [])
+                run(adb+["install", "-r", ROOT/"output/android/Dwellio-test.apk"])
+    else:
+        project = stage("ios")
+        if args.command == "swift-test":
+            run(["swift", "test", "--scratch-path", CACHE/"swift-core-build"], cwd=project); return
+        destination = "generic/platform=iOS" if args.command == "ios-device" else f"platform=iOS Simulator,id={args.device}" if args.device else "generic/platform=iOS Simulator"
+        if args.command == "ios-test" and not args.device:
+            parser.error("ios-test needs --device with a booted iOS simulator UDID")
+        signing = ["CODE_SIGNING_ALLOWED=NO"] if args.command == "ios-device" else ["CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "CODE_SIGN_ENTITLEMENTS=Resources/Simulator.entitlements"]
+        run(["xcodebuild", "-project", "Dwellio.xcodeproj", "-scheme", "Dwellio", "-configuration", "Debug",
+             "-destination", destination, "-derivedDataPath", CACHE/"native-ios-build", *signing,
+             "test" if args.command == "ios-test" else "build"], cwd=project)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,52 @@
+name: Native mobile checks
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - working-directory: native/android
+        run: ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-android-test-build
+          path: native/android/app/build/outputs/apk/release/app-release.apk
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: native/ios
+        run: swift test
+      - working-directory: native/ios
+        run: xcodebuild -project Dwellio.xcodeproj -scheme Dwellio -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+  processor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r server/requirements.txt
+      - run: python -m unittest server.test_api server.test_catalog server.test_offers server.test_realtime server.test_recommendations server.test_public_account_config -q
+
+  account-policies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+      - working-directory: supabase/tests
+        run: npm ci && npm test
+      - run: npx --yes deno test supabase/functions/delete-account/handler_test.ts
+      - run: npx --yes deno check --node-modules-dir=auto --no-lock supabase/functions/delete-account/index.ts
+      - run: npx --yes deno test --allow-read=supabase/functions/ai-processor/fixtures --no-lock supabase/functions/ai-processor/handler_test.ts
+      - run: npx --yes deno check --no-lock supabase/functions/ai-processor/index.ts
